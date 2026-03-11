@@ -1,75 +1,447 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block page_title %}Editar Programación{% endblock %}
+{% block page_title %}Crear Programación{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-programacion {
+        background: var(--blanco);
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borde);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--verde-oscuro);
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid var(--borde);
+        padding: 10px 15px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--verde-medio);
+        box-shadow: 0 0 0 0.2rem rgba(46, 139, 87, 0.25);
+    }
+    
+    .btn-guardar {
+        background: var(--verde-medio);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s;
+    }
+    
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+        transform: translateY(-2px);
+    }
+    
+    .btn-cancelar {
+        background: #f8f9fa;
+        color: #6c757d;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: 1px solid var(--borde);
+        transition: all 0.3s;
+    }
+    
+    .btn-cancelar:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+    
+    .info-card {
+        background: var(--verde-suave);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 5px solid var(--verde-medio);
+    }
+    
+    .info-card i {
+        color: var(--verde-medio);
+        margin-right: 10px;
+    }
+    
+    /* Loading spinner */
+    .loading-spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid rgba(46, 139, 87, 0.3);
+        border-radius: 50%;
+        border-top-color: var(--verde-medio);
+        animation: spin 0.6s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    #competencia-loading, #resultado-loading {
+        color: var(--verde-medio);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    .fecha-info {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-top: 10px;
+        border-left: 4px solid var(--verde-medio);
+    }
+    
+    .campo-deshabilitado {
+        background-color: #e9ecef;
+        color: #495057;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
+<div class="info-card">
+    <i class="fas fa-info-circle"></i>
+    <strong>Estás creando programación como:</strong> 
+    {{ user_como_dinamizador.nombre }} (Dinamizador)
+    <br>
+    <small class="text-muted">Primero seleccione la ficha, luego la competencia y finalmente el resultado</small>
+</div>
+
 <div class="form-programacion">
-    <h4 class="mb-4"><i class="fas fa-edit me-2"></i>Editar Programación</h4>
+    <h4 class="mb-4"><i class="fas fa-calendar-plus me-2"></i>Nueva Programación Semanal</h4>
     
-    <form method="post">
+    <form method="post" id="form-programacion">
         {% csrf_token %}
         
         <div class="row">
+            <!-- Ficha (primer nivel) -->
             <div class="col-md-6 mb-3">
-                <label class="form-label">Ficha</label>
-                <select name="ficha" class="form-select" required>
+                <label for="ficha-select" class="form-label">
+                    <i class="fas fa-folder-open me-1"></i>1. Ficha
+                </label>
+                <select name="ficha" id="ficha-select" class="form-select" required>
+                    <option value="">-- Seleccione una ficha --</option>
                     {% for ficha in fichas %}
-                    <option value="{{ ficha.id_ficha }}" {% if ficha.id_ficha == prog.ficha_id %}selected{% endif %}>
-                        Ficha {{ ficha.id_ficha }}
+                    <option value="{{ ficha.id_ficha }}">
+                        Ficha {{ ficha.id_ficha }} - {{ ficha.programa_formacion.nombre_programa|truncatechars:50 }}
                     </option>
                     {% endfor %}
                 </select>
             </div>
             
+            <!-- Instructor -->
             <div class="col-md-6 mb-3">
-                <label class="form-label">Instructor</label>
-                <select name="instructor" class="form-select" required>
+                <label for="instructor-select" class="form-label">
+                    <i class="fas fa-chalkboard-teacher me-1"></i>Instructor
+                </label>
+                <select name="instructor" id="instructor-select" class="form-select" required>
+                    <option value="">-- Seleccione un instructor --</option>
                     {% for instructor in instructores %}
-                    <option value="{{ instructor.id_usuario }}" {% if instructor.id_usuario == prog.instructor_id %}selected{% endif %}>
-                        {{ instructor.nombre }}
+                    <option value="{{ instructor.id_usuario }}">
+                        {{ instructor.nombre }} ({{ instructor.email }})
                     </option>
                     {% endfor %}
                 </select>
             </div>
             
+            <!-- Competencia (segundo nivel) -->
             <div class="col-md-6 mb-3">
-                <label class="form-label">Resultado</label>
-                <select name="resultado" class="form-select" required>
-                    {% for resultado in resultados %}
-                    <option value="{{ resultado.id_resultado }}" {% if resultado.id_resultado == prog.resultado_id %}selected{% endif %}>
-                        {{ resultado.codigo_resultado }}
-                    </option>
-                    {% endfor %}
+                <label for="competencia-select" class="form-label">
+                    <i class="fas fa-tasks me-1"></i>2. Competencia
+                </label>
+                <select name="competencia" id="competencia-select" class="form-select" required disabled>
+                    <option value="">Primero seleccione una ficha</option>
                 </select>
+                <div id="competencia-loading" style="display: none;">
+                    <span class="loading-spinner"></span> Cargando competencias...
+                </div>
             </div>
             
+            <!-- Resultado (tercer nivel) -->
             <div class="col-md-6 mb-3">
-                <label class="form-label">Ambiente</label>
-                <select name="ambiente" class="form-select" required>
+                <label for="resultado-select" class="form-label">
+                    <i class="fas fa-graduation-cap me-1"></i>3. Resultado de Aprendizaje
+                </label>
+                <select name="resultado" id="resultado-select" class="form-select" required disabled>
+                    <option value="">Primero seleccione una competencia</option>
+                </select>
+                <div id="resultado-loading" style="display: none;">
+                    <span class="loading-spinner"></span> Cargando resultados...
+                </div>
+            </div>
+            
+            <!-- Ambiente -->
+            <div class="col-md-6 mb-3">
+                <label for="ambiente-select" class="form-label">
+                    <i class="fas fa-building me-1"></i>Ambiente
+                </label>
+                <select name="ambiente" id="ambiente-select" class="form-select" required>
+                    <option value="">-- Seleccione un ambiente --</option>
                     {% for ambiente in ambientes %}
-                    <option value="{{ ambiente.id_ambiente }}" {% if ambiente.id_ambiente == prog.ambiente_id %}selected{% endif %}>
-                        {{ ambiente.nombre_ambiente }}
+                    <option value="{{ ambiente.id_ambiente }}">
+                        {{ ambiente.nombre_ambiente }} (Cap: {{ ambiente.capacidad }})
                     </option>
                     {% endfor %}
                 </select>
             </div>
             
-            <div class="col-md-4 mb-3">
-                <label class="form-label">Horas</label>
-                <input type="number" name="horas" class="form-control" value="{{ prog.horas_programadas }}" required>
+            <!-- Fecha inicio y fin -->
+            <div class="col-md-3 mb-3">
+                <label for="fecha-inicio" class="form-label">
+                    <i class="fas fa-calendar-alt me-1"></i>Fecha Inicio (Lunes)
+                </label>
+                <input type="date" name="fecha_inicio" id="fecha-inicio" class="form-control" required>
             </div>
             
+            <div class="col-md-3 mb-3">
+                <label for="fecha-fin" class="form-label">
+                    <i class="fas fa-calendar-check me-1"></i>Fecha Fin
+                </label>
+                <input type="date" name="fecha_fin" id="fecha-fin" class="form-control campo-deshabilitado" readonly>
+                <small class="text-muted">Se calcula automáticamente</small>
+            </div>
+            
+            <!-- Horas -->
+            <div class="col-md-6 mb-3">
+                <label for="horas" class="form-label">
+                    <i class="fas fa-clock me-1"></i>Horas Programadas
+                </label>
+                <input type="number" name="horas" id="horas" class="form-control" min="1" max="48" required>
+            </div>
+            
+            <!-- Observaciones -->
             <div class="col-md-12 mb-4">
-                <label class="form-label">Observaciones</label>
-                <textarea name="observaciones" class="form-control" rows="3">{{ prog.observaciones }}</textarea>
+                <label for="observaciones" class="form-label">
+                    <i class="fas fa-comment me-1"></i>Observaciones
+                </label>
+                <textarea name="observaciones" id="observaciones" class="form-control" rows="3" placeholder="Notas adicionales..."></textarea>
+            </div>
+            
+            <!-- Información de la semana -->
+            <div class="col-md-12">
+                <div class="fecha-info" id="semana-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <span id="semana-texto">Seleccione una fecha de inicio para ver el rango de la semana</span>
+                </div>
             </div>
         </div>
         
-        <div class="d-flex gap-3">
-            <button type="submit" class="btn-guardar">Actualizar</button>
-            <a href="{% url 'listar_programaciones' %}" class="btn-cancelar">Cancelar</a>
+        <div class="d-flex gap-3 mt-3">
+            <button type="submit" class="btn-guardar">
+                <i class="fas fa-save me-2"></i>Guardar Programación
+            </button>
+            <a href="{% url 'listar_programaciones' %}" class="btn-cancelar">
+                <i class="fas fa-times me-2"></i>Cancelar
+            </a>
         </div>
     </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elementos del DOM
+    const fichaSelect = document.getElementById('ficha-select');
+    const competenciaSelect = document.getElementById('competencia-select');
+    const resultadoSelect = document.getElementById('resultado-select');
+    const instructorSelect = document.getElementById('instructor-select');
+    const fechaInicio = document.getElementById('fecha-inicio');
+    const fechaFin = document.getElementById('fecha-fin');
+    const horasInput = document.getElementById('horas');
+    const semanaInfo = document.getElementById('semana-texto');
+    
+    // Validar que existan los elementos necesarios
+    if (!fichaSelect || !competenciaSelect || !resultadoSelect) {
+        console.error('No se encontraron los elementos necesarios');
+        return;
+    }
+    
+    // Configurar fecha mínima (hoy)
+    if (fechaInicio) {
+        const hoy = new Date().toISOString().split('T')[0];
+        fechaInicio.setAttribute('min', hoy);
+        
+        // Calcular fecha fin cuando cambia la fecha de inicio
+        fechaInicio.addEventListener('change', function() {
+            if (this.value) {
+                const fecha = new Date(this.value);
+                const fechaFinDate = new Date(fecha);
+                fechaFinDate.setDate(fecha.getDate() + 5); // Lunes a sábado = 5 días después
+                
+                const año = fechaFinDate.getFullYear();
+                const mes = String(fechaFinDate.getMonth() + 1).padStart(2, '0');
+                const dia = String(fechaFinDate.getDate()).padStart(2, '0');
+                fechaFin.value = `${año}-${mes}-${dia}`;
+                
+                // Mostrar información de la semana
+                const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                const inicioNombre = dias[fecha.getDay()];
+                const finNombre = dias[fechaFinDate.getDay()];
+                
+                semanaInfo.innerHTML = `Semana del <strong>${fecha.toLocaleDateString()}</strong> (${inicioNombre}) al <strong>${fechaFinDate.toLocaleDateString()}</strong> (${finNombre})`;
+            } else {
+                fechaFin.value = '';
+                semanaInfo.innerHTML = 'Seleccione una fecha de inicio para ver el rango de la semana';
+            }
+        });
+    }
+    
+    // Función para cargar competencias por ficha
+    function cargarCompetencias(fichaId) {
+        competenciaSelect.innerHTML = '<option value="">Cargando competencias...</option>';
+        competenciaSelect.disabled = true;
+        resultadoSelect.innerHTML = '<option value="">Primero seleccione una competencia</option>';
+        resultadoSelect.disabled = true;
+        
+        document.getElementById('competencia-loading').style.display = 'block';
+        
+        fetch(`/api/get-competencias-por-ficha/?ficha_id=${fichaId}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('competencia-loading').style.display = 'none';
+                
+                if (data.success) {
+                    competenciaSelect.innerHTML = '<option value="">-- Seleccione una competencia --</option>';
+                    
+                    if (data.competencias.length === 0) {
+                        competenciaSelect.innerHTML += '<option value="" disabled>No hay competencias para esta ficha</option>';
+                    } else {
+                        data.competencias.forEach(comp => {
+                            const option = document.createElement('option');
+                            option.value = comp.id;
+                            option.textContent = `${comp.codigo} - ${comp.nombre}`;
+                            option.dataset.competenciaId = comp.competencia_id;
+                            competenciaSelect.appendChild(option);
+                        });
+                    }
+                    
+                    competenciaSelect.disabled = false;
+                } else {
+                    competenciaSelect.innerHTML = '<option value="">Error al cargar competencias</option>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('competencia-loading').style.display = 'none';
+                console.error('Error:', error);
+                competenciaSelect.innerHTML = '<option value="">Error de conexión</option>';
+            });
+    }
+    
+    // Función para cargar resultados por competencia
+    function cargarResultados(competenciaProgramaId) {
+        resultadoSelect.innerHTML = '<option value="">Cargando resultados...</option>';
+        resultadoSelect.disabled = true;
+        
+        document.getElementById('resultado-loading').style.display = 'block';
+        
+        fetch(`/api/get-resultados-por-competencia/?competencia_programa_id=${competenciaProgramaId}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('resultado-loading').style.display = 'none';
+                
+                if (data.success) {
+                    resultadoSelect.innerHTML = '<option value="">-- Seleccione un resultado --</option>';
+                    
+                    if (data.resultados.length === 0) {
+                        resultadoSelect.innerHTML += '<option value="" disabled>No hay resultados para esta competencia</option>';
+                    } else {
+                        data.resultados.forEach(res => {
+                            const option = document.createElement('option');
+                            option.value = res.id;
+                            option.textContent = `${res.nombre} (${res.horas}h)`;
+                            option.title = res.nombre;
+                            resultadoSelect.appendChild(option);
+                        });
+                    }
+                    
+                    resultadoSelect.disabled = false;
+                } else {
+                    resultadoSelect.innerHTML = '<option value="">Error al cargar resultados</option>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('resultado-loading').style.display = 'none';
+                console.error('Error:', error);
+                resultadoSelect.innerHTML = '<option value="">Error de conexión</option>';
+            });
+    }
+    
+    // Evento cuando cambia la ficha
+    fichaSelect.addEventListener('change', function() {
+        const fichaId = this.value;
+        
+        // Resetear selects dependientes
+        competenciaSelect.innerHTML = '<option value="">Primero seleccione una ficha</option>';
+        competenciaSelect.disabled = true;
+        resultadoSelect.innerHTML = '<option value="">Primero seleccione una competencia</option>';
+        resultadoSelect.disabled = true;
+        
+        if (!fichaId) {
+            return;
+        }
+        
+        cargarCompetencias(fichaId);
+    });
+    
+    // Evento cuando cambia la competencia
+    competenciaSelect.addEventListener('change', function() {
+        const competenciaProgramaId = this.value;
+        
+        resultadoSelect.innerHTML = '<option value="">Primero seleccione una competencia</option>';
+        resultadoSelect.disabled = true;
+        
+        if (!competenciaProgramaId) {
+            return;
+        }
+        
+        cargarResultados(competenciaProgramaId);
+    });
+    
+    // Validar formulario antes de enviar
+    document.getElementById('form-programacion').addEventListener('submit', function(e) {
+        const ficha = fichaSelect.value;
+        const instructor = instructorSelect ? instructorSelect.value : null;
+        const competencia = competenciaSelect.value;
+        const resultado = resultadoSelect.value;
+        const ambiente = document.getElementById('ambiente-select') ? document.getElementById('ambiente-select').value : null;
+        const fecha = fechaInicio ? fechaInicio.value : null;
+        const horas = horasInput ? horasInput.value : null;
+        
+        let errores = [];
+        
+        if (!ficha) errores.push('Debe seleccionar una ficha');
+        if (!instructor) errores.push('Debe seleccionar un instructor');
+        if (!competencia) errores.push('Debe seleccionar una competencia');
+        if (!resultado) errores.push('Debe seleccionar un resultado de aprendizaje');
+        if (!ambiente) errores.push('Debe seleccionar un ambiente');
+        if (!fecha) errores.push('Debe seleccionar una fecha de inicio');
+        if (!horas) errores.push('Debe ingresar las horas programadas');
+        
+        if (errores.length > 0) {
+            e.preventDefault();
+            alert('Por favor complete los siguientes campos:\n- ' + errores.join('\n- '));
+        }
+    });
+    
+    // Si hay una ficha preseleccionada (útil para edición), disparar el evento
+    if (fichaSelect.value) {
+        fichaSelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
 {% endblock %}
