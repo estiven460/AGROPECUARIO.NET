@@ -1,0 +1,132 @@
+.bienvenida-banner {
+    background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde-medio) 100%);
+    border-radius: 14px;
+    padding: 28px 32px;
+    color: #fff;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bienvenida-banner h4 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.bienvenida-banner p {
+    opacity: 0.8;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.bienvenida-banner .icono {
+    font-size: 3rem;
+    opacity: 0.25;
+}
+
+/* Tarjetas de estadísticas */
+.tarjeta-stat {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: var(--sombra);
+    transition: transform 0.2s;
+}
+
+.tarjeta-stat:hover { 
+    transform: translateY(-2px); 
+}
+
+.tarjeta-stat .icono-stat {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.tarjeta-stat .icono-stat.azul   { 
+    background: #e8f0fe; 
+    color: #1a73e8; 
+}
+
+.tarjeta-stat .icono-stat.verde  { 
+    background: var(--verde-suave); 
+    color: var(--verde-medio); 
+}
+
+.tarjeta-stat .icono-stat.naranja{ 
+    background: #fff3e0; 
+    color: #f57c00; 
+}
+
+.tarjeta-stat .icono-stat.morado { 
+    background: #f3e5f5; 
+    color: #8e24aa; 
+}
+
+.tarjeta-stat .numero {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--texto-oscuro);
+    line-height: 1;
+}
+
+.tarjeta-stat .etiqueta {
+    font-size: 0.82rem;
+    color: var(--texto-gris);
+    margin-top: 3px;
+}
+
+/* Tabla */
+.tabla-contenedor {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    margin-top: 8px;
+}
+
+.tabla-encabezado {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--borde);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--verde-oscuro);
+}
+
+.table {
+    margin: 0;
+}
+
+.table thead th {
+    background: var(--verde-suave);
+    color: var(--verde-oscuro);
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    padding: 12px 20px;
+}
+
+.table tbody td {
+    padding: 12px 20px;
+    vertical-align: middle;
+    font-size: 0.9rem;
+    border-color: var(--borde);
+}
+
+.table tbody tr:hover { 
+    background: var(--verde-suave); 
+}

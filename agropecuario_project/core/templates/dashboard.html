@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Dashboard — {{ user.rol.nombre_rol|title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="bienvenida-banner">
+    <div>
+        <h4>Bienvenido, {{ user.nombre }} </h4>
+        <p>Aquí tienes un resumen de tu actividad en el sistema.</p>
+    </div>
+    <div class="icono"><i class="fas fa-leaf"></i></div>
+</div>
+
+<!-- Tarjetas de estadísticas -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="tarjeta-stat">
+            <div class="icono-stat azul"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div>
+                <div class="numero">{{ instructores.count|default:"0" }}</div>
+                <div class="etiqueta">Instructores</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tarjeta-stat">
+            <div class="icono-stat verde"><i class="fas fa-calendar-check"></i></div>
+            <div>
+                <div class="numero">{{ mi_programacion|length|default:"0" }}</div>
+                <div class="etiqueta">Programaciones</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tarjeta-stat">
+            <div class="icono-stat naranja"><i class="fas fa-folder-open"></i></div>
+            <div>
+                <div class="numero">0</div>
+                <div class="etiqueta">Fichas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tarjeta-stat">
+            <div class="icono-stat morado"><i class="fas fa-clock"></i></div>
+            <div>
+                <div class="numero">0</div>
+                <div class="etiqueta">Horas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenido específico según el rol ACTIVO -->
+{% if user.rol.nombre_rol == 'coordinador' %}
+<div class="tabla-contenedor">
+    <div class="tabla-encabezado">
+        <i class="fas fa-users me-2"></i> Mis Dinamizadores
+    </div>
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Instructores a cargo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dinam in dinamizadores %}
+            <tr>
+                <td><strong>{{ dinam.nombre }}</strong></td>
+                <td>{{ dinam.email }}</td>
+                <td>
+                    <span class="badge" style="background:var(--verde-suave);color:var(--verde-oscuro);font-weight:600;">
+                        {{ dinam.instructores_a_cargo.count }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center text-muted py-4">No hay dinamizadores registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% elif user.rol.nombre_rol == 'dinamizador' %}
+<div class="tabla-contenedor">
+    <div class="tabla-encabezado">
+        <i class="fas fa-chalkboard-teacher me-2"></i> Mis Instructores
+    </div>
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Programaciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for instructor in instructores %}
+            <tr>
+                <td><strong>{{ instructor.nombre }}</strong></td>
+                <td>{{ instructor.email }}</td>
+                <td>
+                    <span class="badge" style="background:var(--verde-suave);color:var(--verde-oscuro);">
+                        {{ instructor.programaciones.count }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center text-muted py-4">No tienes instructores asignados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% elif user.rol.nombre_rol == 'instructor' %}
+<div class="tabla-contenedor">
+    <div class="tabla-encabezado">
+        <i class="fas fa-calendar-alt me-2"></i> Mi Programación
+    </div>
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Ficha</th>
+                <th>Resultado</th>
+                <th>Ambiente</th>
+                <th>Horas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for prog in mi_programacion %}
+            <tr>
+                <td>{{ prog.fecha_inicio_semana|date:"d/m/Y" }}</td>
+                <td>Ficha {{ prog.ficha.id_ficha }}</td>
+                <td>{{ prog.resultado.codigo_resultado }}</td>
+                <td>{{ prog.ambiente.nombre_ambiente }}</td>
+                <td>{{ prog.horas_programadas }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">No tienes programaciones asignadas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Tarjeta de Mi Dinamizador para instructores -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="tarjeta-stat">
+            <div class="icono-stat verde"><i class="fas fa-user-tie"></i></div>
+            <div>
+                <div class="etiqueta">Mi Dinamizador</div>
+                <div class="numero" style="font-size: 1.2rem;">{{ mi_dinamizador.nombre|default:"No asignado" }}</div>
+                {% if mi_dinamizador %}
+                <small>{{ mi_dinamizador.email }}</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

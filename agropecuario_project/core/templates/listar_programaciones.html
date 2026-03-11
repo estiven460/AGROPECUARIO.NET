@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Programaciones{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-calendar-alt me-2"></i>Programaciones Semanales</h4>
+    <a href="{% url 'crear_programacion' %}" class="btn btn-success">
+        <i class="fas fa-plus-circle me-2"></i>Nueva Programación
+    </a>
+</div>
+
+<!-- Info banner -->
+<div class="alert alert-info mb-4">
+    <i class="fas fa-info-circle me-2"></i>
+    Estás viendo las programaciones como <strong>Dinamizador</strong> ({{ user_como_dinamizador.nombre }})
+</div>
+
+<!-- Listado de programaciones -->
+{% if programaciones %}
+    {% for prog in programaciones %}
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <span>
+                <i class="fas fa-calendar-week me-2"></i>
+                Semana del {{ prog.fecha_inicio_semana|date:"d/m/Y" }}
+            </span>
+            <div>
+                <a href="{% url 'editar_programacion' prog.id_programacion %}" class="btn btn-sm btn-light me-2">
+                    <i class="fas fa-edit"></i>
+                </a>
+                <form method="post" action="{% url 'eliminar_programacion' prog.id_programacion %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta programación?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Instructor:</strong>
+                    <p>{{ prog.instructor.nombre }}</p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Ficha:</strong>
+                    <p>Ficha {{ prog.ficha.id_ficha }}</p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Ambiente:</strong>
+                    <p>{{ prog.ambiente.nombre_ambiente }}</p>
+                </div>
+                <div class="col-md-3">
+                    <strong>Horas:</strong>
+                    <p>{{ prog.horas_programadas }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <strong>Resultado:</strong>
+                    <p>{{ prog.resultado.codigo_resultado }} - {{ prog.resultado.nombre_resultado|truncatechars:100 }}</p>
+                </div>
+            </div>
+            {% if prog.observaciones %}
+            <div class="border-top pt-2 mt-2">
+                <small class="text-muted">
+                    <i class="fas fa-comment me-1"></i> {{ prog.observaciones }}
+                </small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+    <h5 class="text-muted">No hay programaciones registradas</h5>
+    <p>Comienza creando una nueva programación para tus instructores</p>
+    <a href="{% url 'crear_programacion' %}" class="btn btn-success mt-2">
+        <i class="fas fa-plus-circle me-2"></i>Crear Programación
+    </a>
+</div>
+{% endif %}
+{% endblock %}

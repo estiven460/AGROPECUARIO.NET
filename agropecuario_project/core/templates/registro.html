@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registro de Usuario{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/registro.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="registro-card">
+    <div class="registro-card-top">
+        <h4>🌿 Registro de Usuario</h4>
+        <p>Completa los datos para crear tu cuenta en el sistema</p>
+    </div>
+    <div class="registro-card-body">
+        <form method="post" id="registroForm">
+            {% csrf_token %}
+
+            <p class="seccion-titulo">Datos personales</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="nombre" class="form-label">Nombre completo</label>
+                    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ej. Juan Pérez" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="numero_documento" class="form-label">Número de documento</label>
+                    <input type="text" class="form-control" id="numero_documento" name="numero_documento" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="email" class="form-label">Correo electrónico</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="telefono" class="form-label">Teléfono <span class="fw-normal text-muted">(opcional)</span></label>
+                    <input type="text" class="form-control" id="telefono" name="telefono">
+                </div>
+            </div>
+
+            <p class="seccion-titulo">Acceso y rol</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="rol" class="form-label">Rol en el sistema</label>
+                    <select class="form-select" id="rol" name="rol" required>
+                        <option value="">Seleccione un rol</option>
+                        {% for rol in roles %}
+                        <option value="{{ rol.id_rol }}">{{ rol.nombre_rol|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Equipo (dinámico) -->
+            <div id="equipo_field" style="display:none;">
+                <p class="seccion-titulo">Equipo ejecutor</p>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="equipo" class="form-label">Selecciona tu equipo</label>
+                        <select class="form-select" id="equipo" name="equipo">
+                            <option value="">Seleccione un equipo</option>
+                            {% for equipo in equipos %}
+                            <option value="{{ equipo.id }}"
+                                data-tiene-coordinador="{{ equipo.tiene_coordinador|yesno:'true,false' }}"
+                                data-tiene-dinamizador="{{ equipo.tiene_dinamizador|yesno:'true,false' }}"
+                                data-disponible-coordinador="{{ equipo.disponible_para_coordinador|yesno:'true,false' }}"
+                                data-disponible-dinamizador="{{ equipo.disponible_para_dinamizador|yesno:'true,false' }}"
+                                data-coordinador-nombre="{{ equipo.coordinador_nombre|default:'' }}"
+                                data-dinamizador-nombre="{{ equipo.dinamizador_nombre|default:'' }}">
+                                {{ equipo.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="info-equipo" id="equipo_info"></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avisos dinámicos -->
+            <div id="aviso_rol" style="display:none; margin-top:16px;">
+                <div class="alert alert-warning mb-0" id="mensaje_aviso"></div>
+            </div>
+
+            <button type="submit" class="btn-registrarse mt-4">Crear cuenta</button>
+        </form>
+
+        <div class="registro-footer">
+            ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión aquí</a>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/registro.js' %}"></script>
+{% endblock %}

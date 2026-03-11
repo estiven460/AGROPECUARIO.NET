@@ -1,0 +1,150 @@
+{% load static %}
+<!-- nav_lateral.html -->
+<div class="nav-lateral">
+    <div class="nav-lateral-header">
+        <div class="logo-texto">🌿 SENA Agropecuario</div>
+        <div class="logo-sub">Sistema de Gestión</div>
+        <div class="usuario-nombre">{{ user.nombre }}</div>
+        <span class="usuario-rol">{{ user.rol.nombre_rol|title }}</span>
+    </div>
+
+    <nav>
+        <ul>
+            <!-- Dashboard - siempre visible -->
+            <li class="{% if request.path == '/dashboard/' %}activo{% endif %}">
+                <a href="{% url 'dashboard' %}">
+                    <i class="fas fa-grip-horizontal"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- SI TIENE MÚLTIPLES ROLES, MOSTRAR MENÚ COMPLETO -->
+            {% if multiple_roles %}
+                <!-- Sección de Dinamizador -->
+                <li class="nav-seccion">Mis Instructores</li>
+                <li>
+                    <a href="{% url 'listar_programaciones' %}">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Ver Programaciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'crear_programacion' %}">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Asignar Programación</span>
+                    </a>
+                </li>
+
+                <!-- Separador visual -->
+                <li class="nav-seccion separador">Mi Formación</li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Mi Programación</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Mi Dinamizador</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-book-open"></i>
+                        <span>Resultados</span>
+                    </a>
+                </li>
+
+            <!-- SI TIENE UN SOLO ROL, MOSTRAR MENÚ ESPECÍFICO -->
+            {% else %}
+                <!-- Menú para COORDINADOR -->
+                {% if user.rol.nombre_rol == 'coordinador' %}
+                <li class="nav-seccion">Gestión</li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-users"></i>
+                        <span>Dinamizadores</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Instructores</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Programaciones</span>
+                    </a>
+                </li>
+
+                <!-- Menú para DINAMIZADOR (solo rol) -->
+                {% elif user.rol.nombre_rol == 'dinamizador' %}
+                <li class="nav-seccion">Mis Instructores</li>
+                <li>
+                    <a href="{% url 'listar_programaciones' %}">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Ver Programaciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'crear_programacion' %}">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Asignar Programación</span>
+                    </a>
+                </li>
+
+                <!-- Menú para INSTRUCTOR (solo rol) -->
+                {% elif user.rol.nombre_rol == 'instructor' %}
+                <li class="nav-seccion">Mi Formación</li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Mi Programación</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Mi Dinamizador</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-book-open"></i>
+                        <span>Resultados</span>
+                    </a>
+                </li>
+                {% endif %}
+            {% endif %}
+
+            <!-- Común a todos -->
+            <li class="nav-seccion separador">Cuenta</li>
+            <li>
+                <a href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Selector de roles (opcional, puedes eliminarlo si no quieres) -->
+    {% if multiple_roles and False %}
+    <div class="cambio-rol">
+        <p class="cambio-rol-titulo">Cambiar rol</p>
+        {% for rol_info in roles_usuario %}
+        <form method="post" action="{% url 'cambiar_rol' %}">
+            {% csrf_token %}
+            <input type="hidden" name="rol_id" value="{{ rol_info.id }}">
+            <button type="submit" class="btn-rol {% if rol_info.activo %}activo{% endif %}">
+                <i class="fas {% if rol_info.rol == 'instructor' %}fa-chalkboard-teacher{% else %}fa-user-tie{% endif %}"></i>
+                <span>{{ rol_info.rol|title }}</span>
+            </button>
+        </form>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
