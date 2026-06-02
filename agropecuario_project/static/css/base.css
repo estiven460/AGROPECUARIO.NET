@@ -67,14 +67,22 @@ body {
 
 .nav-lateral-header .usuario-rol {
     display: inline-block;
-    margin-top: 6px;
-    padding: 3px 12px;
+    margin-top: 4px;
+    margin-right: 4px;
+    padding: 3px 10px;
     background: var(--verde-claro);
     color: #fff;
     border-radius: 20px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.3px;
+}
+
+.usuario-roles-fila {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
 }
 
 /* Nav items */
@@ -251,4 +259,30 @@ body {
     .nav-lateral nav ul li a { justify-content: center; padding: 14px; }
     .btn-rol { justify-content: center; }
     .contenido-principal { max-width: calc(100vw - 64px); padding: 20px 16px; }
+}
+/* ── Roles en el banner de bienvenida ── */
+.roles-badge-fila {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 0;
+}
+
+.roles-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.40);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.3px;
+}
+
+.roles-sep {
+    color: rgba(255,255,255,0.55);
+    font-size: 0.85rem;
+    font-weight: 400;
 }

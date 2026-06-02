@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Cargar Archivo - Radicado{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cargar-archivo-card {
+        background: white;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borde);
+        text-align: center;
+    }
+    
+    .info-radicado {
+        background: var(--verde-suave);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 5px solid var(--verde-medio);
+    }
+    
+    .area-upload {
+        border: 2px dashed var(--borde);
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 20px 0;
+    }
+    
+    .area-upload:hover {
+        border-color: var(--verde-medio);
+        background: var(--verde-suave);
+    }
+    
+    .area-upload i {
+        font-size: 3rem;
+        color: var(--verde-medio);
+        margin-bottom: 15px;
+    }
+    
+    .file-info {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+        display: none;
+    }
+    
+    .btn-subir {
+        background: var(--verde-medio);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s;
+    }
+    
+    .btn-subir:hover {
+        background: var(--verde-oscuro);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="info-radicado">
+    <h5><i class="fas fa-file-alt me-2"></i>Radicado: {{ radicado.numero_radicado }}</h5>
+    <p class="mb-0">{{ radicado.nombre_radicado }}</p>
+    <small class="text-muted">
+        Fechas: {{ radicado.fecha_inicio|date:"d/m/Y" }} - {{ radicado.fecha_fin|date:"d/m/Y" }} | 
+        Total: {{ radicado.total_horas }} horas
+    </small>
+    <div class="mt-2">
+        <span class="badge bg-success">Aprobado</span>
+    </div>
+</div>
+
+<div class="cargar-archivo-card">
+    <h4 class="mb-4"><i class="fas fa-file-pdf me-2"></i>Cargar Archivo Soporte</h4>
+    <p>Adjunta el archivo PDF que respalda este radicado. Una vez cargado, las horas se actualizarán automáticamente.</p>
+    
+    <form method="post" enctype="multipart/form-data" id="form-archivo">
+        {% csrf_token %}
+        
+        <div class="area-upload" id="area-upload">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h5>Haz clic o arrastra el archivo aquí</h5>
+            <small class="text-muted">Solo se permiten archivos PDF</small>
+            <input type="file" name="archivo_pdf" id="archivo-pdf" accept=".pdf" style="display: none;">
+        </div>
+        
+        <div class="file-info" id="file-info">
+            <i class="fas fa-file-pdf me-2" style="color: #e74c3c;"></i>
+            <strong id="file-name"></strong>
+            <br>
+            <small class="text-muted" id="file-size"></small>
+            <br>
+            <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="remove-file">
+                <i class="fas fa-trash me-1"></i>Eliminar
+            </button>
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn-subir" id="btn-subir" disabled>
+                <i class="fas fa-upload me-2"></i>Subir y Actualizar Horas
+            </button>
+            <a href="{% url 'listar_radicados' %}" class="btn btn-secondary ms-2">
+                <i class="fas fa-times me-2"></i>Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const areaUpload = document.getElementById('area-upload');
+    const fileInput = document.getElementById('archivo-pdf');
+    const fileInfo = document.getElementById('file-info');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    const removeBtn = document.getElementById('remove-file');
+    const submitBtn = document.getElementById('btn-subir');
+    
+    // Click en el área para abrir selector de archivos
+    areaUpload.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    // Arrastrar y soltar
+    areaUpload.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        areaUpload.style.borderColor = 'var(--verde-medio)';
+        areaUpload.style.background = 'var(--verde-suave)';
+    });
+    
+    areaUpload.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        areaUpload.style.borderColor = 'var(--borde)';
+        areaUpload.style.background = '';
+    });
+    
+    areaUpload.addEventListener('drop', function(e) {
+        e.preventDefault();
+        areaUpload.style.borderColor = 'var(--borde)';
+        areaUpload.style.background = '';
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            mostrarArchivo(files[0]);
+        }
+    });
+    
+    // Cambio manual de archivo
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            mostrarArchivo(this.files[0]);
+        }
+    });
+    
+    function mostrarArchivo(archivo) {
+        if (archivo.type !== 'application/pdf') {
+            alert('Solo se permiten archivos PDF');
+            fileInput.value = '';
+            fileInfo.style.display = 'none';
+            submitBtn.disabled = true;
+            return;
+        }
+        
+        fileName.textContent = archivo.name;
+        fileSize.textContent = (archivo.size / 1024).toFixed(2) + ' KB';
+        fileInfo.style.display = 'block';
+        submitBtn.disabled = false;
+    }
+    
+    removeBtn.addEventListener('click', function() {
+        fileInput.value = '';
+        fileInfo.style.display = 'none';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+
+{% endblock %}

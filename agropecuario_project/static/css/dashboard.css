@@ -130,3 +130,630 @@
 .table tbody tr:hover { 
     background: var(--verde-suave); 
 }
+
+/* Estilos adicionales para el desglose de horas */
+    .desglose-horas {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .desglose-item {
+        flex: 1;
+        text-align: center;
+    }
+    .desglose-item .label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #6c757d;
+    }
+    .desglose-item .value {
+        font-weight: 700;
+        font-size: 1rem;
+    }
+    .desglose-item .value.programacion {
+        color: var(--verde-medio);
+    }
+    .desglose-item .value.radicados {
+        color: #3498db;
+    }
+    .desglose-item .value.total {
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    /* Estilos para el informe de actividades */
+    .informe-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .informe-card .card-header {
+        background: linear-gradient(135deg, #1e7b4b 0%, #27ae60 100%);
+        border-bottom: none;
+    }
+
+    .informe-header {
+        background: #f8f9fa;
+    }
+
+    .informe-header h5 {
+        color: #1e7b4b;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .informe-header h6 {
+        color: #6c757d;
+    }
+
+    .informe-card .table {
+        font-size: 0.85rem;
+    }
+
+    .informe-card .table thead th {
+        background-color: #e8f5e9;
+        color: #1e7b4b;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .informe-card .table tbody td {
+        vertical-align: middle;
+        padding: 10px 12px;
+    }
+
+    .informe-card .table tfoot td {
+        font-size: 0.85rem;
+    }
+
+    .informe-resumen h3 {
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* Estilos para actividades desarrolladas */
+    .actividad-ficha-card {
+        background: white;
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .actividad-ficha-header {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .actividad-ficha-body {
+        padding: 20px;
+    }
+
+    .competencia-item {
+        border-left: 3px solid var(--verde-medio);
+        padding-left: 15px;
+        margin-bottom: 15px;
+    }
+
+    .competencia-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .resultado-item {
+        padding: 5px 0 5px 20px;
+        border-bottom: 1px dashed #e9ecef;
+    }
+
+    .resultado-item:last-child {
+        border-bottom: none;
+    }
+
+    .total-horas-ficha {
+        border-top: 1px solid var(--borde);
+        padding-top: 12px;
+        margin-top: 10px;
+        font-size: 1rem;
+        text-align: right;
+    }
+
+    .radicados-section {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 15px;
+    }
+
+    .total-general {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    /* Estilos para impresión */
+    @media print {
+        .nav-lateral,
+        .bienvenida-banner,
+        .tarjeta-stat,
+        .calendario-mini,
+        .card:not(.informe-card),
+        .btn,
+        .btn-guardar,
+        .btn-cancelar,
+        .acciones-botones,
+        .selector-vista,
+        .alert,
+        footer,
+        .navbar,
+        .btn-print-pdf {
+            display: none !important;
+        }
+
+        .informe-card {
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .informe-card .card-header {
+            background: #2c3e50 !important;
+            color: white !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .table-success,
+        .table-info,
+        .bg-light {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            background: white;
+            padding: 0;
+            margin: 0;
+        }
+
+        .wrapper {
+            display: block;
+        }
+
+        .contenido-principal {
+            padding: 0;
+            margin: 0;
+        }
+    }
+
+ /* ========== VARIABLES ========== */
+    :root {
+        --verde-sena: #2e7d32;
+        --verde-claro: #43a047;
+        --verde-suave: #e8f5e9;
+        --azul-sena: #1565c0;
+        --azul-suave: #e3f2fd;
+        --naranja: #e65100;
+        --naranja-suave: #fff3e0;
+        --morado: #6a1b9a;
+        --morado-suave: #f3e5f5;
+        --gris-fondo: #f4f6f9;
+        --gris-borde: #e0e0e0;
+        --blanco: #ffffff;
+        --sombra: 0 2px 12px rgba(0,0,0,0.08);
+        --sombra-hover: 0 6px 24px rgba(0,0,0,0.14);
+        --radio: 14px;
+        --radio-sm: 8px;
+    }
+
+    /* ========== BANNER ========== */
+    .bienvenida-banner {
+        background: linear-gradient(135deg, var(--verde-sena) 0%, #1b5e20 100%);
+        border-radius: var(--radio);
+        color: white;
+        padding: 22px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        box-shadow: var(--sombra);
+    }
+    .bienvenida-banner h4 { margin: 0 0 4px; font-weight: 700; font-size: 1.3rem; }
+    .bienvenida-banner .icono { font-size: 2.8rem; opacity: 0.3; }
+    .roles-badge {
+        background: rgba(255,255,255,0.2);
+        border-radius: 20px;
+        padding: 2px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .roles-sep { opacity: 0.4; margin: 0 4px; }
+
+    /* ========== STATS CARDS ========== */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    @media (max-width: 992px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-card {
+        background: var(--blanco);
+        border-radius: var(--radio);
+        padding: 20px 20px 16px;
+        box-shadow: var(--sombra);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid var(--gris-borde);
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--sombra-hover); }
+    .stat-icon {
+        width: 52px; height: 52px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem; flex-shrink: 0;
+    }
+    .stat-icon.azul  { background: var(--azul-suave);   color: var(--azul-sena); }
+    .stat-icon.verde { background: var(--verde-suave);  color: var(--verde-sena); }
+    .stat-icon.naranja { background: var(--naranja-suave); color: var(--naranja); }
+    .stat-icon.morado { background: var(--morado-suave); color: var(--morado); }
+    .stat-numero { font-size: 1.8rem; font-weight: 800; line-height: 1; color: #212121; }
+    .stat-etiqueta { font-size: 0.75rem; color: #757575; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+    /* ========== LAYOUT PRINCIPAL 2 COLUMNAS ========== */
+    .dashboard-main {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 20px;
+        align-items: start;
+    }
+    @media (max-width: 1100px) {
+        .dashboard-main { grid-template-columns: 1fr; }
+    }
+
+    /* ========== CARD BASE ========== */
+    .panel {
+        background: var(--blanco);
+        border-radius: var(--radio);
+        box-shadow: var(--sombra);
+        border: 1px solid var(--gris-borde);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+    .panel-header {
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--gris-borde);
+        background: #fafafa;
+    }
+    .panel-header.verde { background: var(--verde-sena); color: white; border-bottom: none; }
+    .panel-header.azul  { background: var(--azul-sena);  color: white; border-bottom: none; }
+    .panel-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.3px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .panel-body { padding: 20px; }
+
+    /* ========== PROGRESO ANUAL ========== */
+    .progreso-anual-wrap { margin-bottom: 20px; }
+
+    .progress-track {
+        background: #e9ecef;
+        border-radius: 999px;
+        height: 28px;
+        overflow: hidden;
+        position: relative;
+    }
+    .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: white;
+        transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-fill.anual {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+    .progress-fill.mensual-ok {
+        background: linear-gradient(90deg, #43e97b, #38f9d7);
+    }
+    .progress-fill.mensual-mal {
+        background: linear-gradient(90deg, #f093fb, #f5576c);
+    }
+
+    .metas-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 14px;
+    }
+    .meta-chip {
+        border-radius: var(--radio-sm);
+        padding: 10px 14px;
+        font-size: 0.8rem;
+    }
+    .meta-chip strong { display: block; font-size: 1rem; }
+
+    /* ========== DESGLOSE HORAS ========== */
+    .desglose-trio {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        border: 1px solid var(--gris-borde);
+        border-radius: var(--radio-sm);
+        overflow: hidden;
+        margin-top: 14px;
+    }
+    .desglose-item {
+        text-align: center;
+        padding: 12px 8px;
+        border-right: 1px solid var(--gris-borde);
+    }
+    .desglose-item:last-child { border-right: none; }
+    .desglose-item .d-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        color: #9e9e9e;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+    }
+    .desglose-item .d-value { font-size: 1.4rem; font-weight: 800; line-height: 1; }
+    .d-value.prog  { color: var(--verde-sena); }
+    .d-value.rad   { color: var(--azul-sena); }
+    .d-value.total { color: var(--morado); }
+
+    /* ========== SELECTOR DE MESES ========== */
+    .mes-selector-wrap { margin-bottom: 20px; }
+    .meses-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        margin-top: 10px;
+    }
+    @media (max-width: 576px) { .meses-grid { grid-template-columns: repeat(4, 1fr); } }
+    .mes-btn {
+        border: 1px solid var(--gris-borde);
+        border-radius: var(--radio-sm);
+        padding: 6px 4px;
+        text-align: center;
+        text-decoration: none;
+        color: #424242;
+        font-size: 0.72rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: block;
+        background: var(--blanco);
+    }
+    .mes-btn:hover { background: var(--verde-suave); border-color: var(--verde-sena); color: var(--verde-sena); }
+    .mes-btn.activo { background: var(--verde-sena); color: white; border-color: var(--verde-sena); }
+    .mes-btn .mes-horas { font-size: 0.65rem; font-weight: 400; opacity: 0.75; display: block; }
+    .mes-btn.activo .mes-horas { opacity: 0.85; }
+    .mes-nav { display: flex; align-items: center; gap: 8px; }
+    .mes-nav a {
+        width: 30px; height: 30px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--gris-borde);
+        color: var(--verde-sena);
+        text-decoration: none;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+    }
+    .mes-nav a:hover { background: var(--verde-sena); color: white; }
+    .mes-nav span { font-weight: 700; font-size: 0.9rem; color: #212121; }
+
+    /* ========== SIDEBAR DERECHA ========== */
+    .sidebar { }
+
+    /* Resumen horas anual (sidebar) */
+    .anual-big {
+        text-align: center;
+        padding: 20px;
+        border-bottom: 1px solid var(--gris-borde);
+    }
+    .anual-big .num {
+        font-size: 3rem;
+        font-weight: 900;
+        color: var(--morado);
+        line-height: 1;
+    }
+    .anual-big .sub { font-size: 0.75rem; color: #9e9e9e; text-transform: uppercase; letter-spacing: 0.5px; }
+    .anual-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+    }
+    .anual-split-item {
+        padding: 14px;
+        text-align: center;
+        border-right: 1px solid var(--gris-borde);
+    }
+    .anual-split-item:last-child { border-right: none; }
+    .anual-split-item .as-num { font-size: 1.3rem; font-weight: 800; }
+    .anual-split-item .as-label { font-size: 0.68rem; color: #9e9e9e; text-transform: uppercase; }
+
+    /* ========== DINAMIZADOR SIDEBAR ========== */
+    .dinamizador-info { padding: 0; }
+    .dina-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--gris-borde);
+        font-size: 0.83rem;
+    }
+    .dina-row:last-child { border-bottom: none; }
+    .dina-row i { color: var(--verde-sena); width: 16px; text-align: center; flex-shrink: 0; }
+    .dina-row .dina-label { color: #9e9e9e; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; display: block; }
+    .dina-row .dina-val { font-weight: 600; color: #212121; }
+
+    /* ========== ACTA ACTIVIDADES ========== */
+    .acta-header-inst {
+        font-size: 0.82rem;
+        opacity: 0.85;
+        margin-top: 2px;
+    }
+    .ficha-acta-card {
+        border: 1px solid var(--gris-borde);
+        border-radius: var(--radio-sm);
+        margin-bottom: 14px;
+        overflow: hidden;
+    }
+    .ficha-acta-head {
+        background: var(--verde-suave);
+        border-bottom: 1px solid #c8e6c9;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .ficha-acta-head .ficha-code {
+        font-weight: 800;
+        color: var(--verde-sena);
+        font-size: 0.95rem;
+    }
+    .ficha-acta-body { padding: 14px 16px; font-size: 0.85rem; }
+    .ficha-meta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+    .ficha-meta-item { }
+    .ficha-meta-item .fm-label { font-size: 0.68rem; color: #9e9e9e; text-transform: uppercase; letter-spacing: 0.3px; }
+    .ficha-meta-item .fm-val { font-weight: 600; color: #212121; }
+
+    .competencia-block {
+        background: #fafafa;
+        border: 1px solid #eeeeee;
+        border-radius: var(--radio-sm);
+        padding: 10px 14px;
+        margin-top: 8px;
+    }
+    .comp-titulo { font-weight: 700; font-size: 0.83rem; color: var(--azul-sena); margin-bottom: 6px; }
+    .comp-resultados { padding-left: 14px; margin: 0 0 6px; }
+    .comp-resultados li { font-size: 0.8rem; color: #424242; margin-bottom: 2px; }
+    .comp-horas-badge {
+        display: inline-block;
+        background: var(--azul-suave);
+        color: var(--azul-sena);
+        border-radius: 20px;
+        padding: 2px 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+
+    .ficha-total-horas {
+        margin-top: 10px;
+        padding: 8px 12px;
+        background: var(--verde-suave);
+        border-radius: var(--radio-sm);
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--verde-sena);
+        text-align: right;
+    }
+
+    /* Radicados */
+    .radicado-card {
+        border: 1px solid #bbdefb;
+        border-radius: var(--radio-sm);
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        background: var(--azul-suave);
+        font-size: 0.83rem;
+    }
+    .radicado-card .rad-nombre { font-weight: 700; color: var(--azul-sena); margin-bottom: 4px; }
+
+    /* Resumen total */
+    .resumen-total-box {
+        border-radius: var(--radio-sm);
+        border: 2px solid var(--gris-borde);
+        overflow: hidden;
+        margin-top: 16px;
+    }
+    .resumen-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--gris-borde);
+        font-size: 0.85rem;
+    }
+    .resumen-total-row:last-child { border-bottom: none; background: var(--morado-suave); }
+    .resumen-total-row .rtl { color: #616161; }
+    .resumen-total-row .rtv { font-weight: 800; font-size: 1.05rem; }
+    .resumen-total-row:last-child .rtv { color: var(--morado); font-size: 1.2rem; }
+
+    /* Resumen anual en acta */
+    .resumen-anual-acta {
+        margin-top: 14px;
+        padding: 14px 18px;
+        background: linear-gradient(135deg, var(--verde-sena), #1b5e20);
+        border-radius: var(--radio-sm);
+        color: white;
+        font-size: 0.83rem;
+    }
+    .resumen-anual-acta strong { font-size: 0.95rem; }
+
+    /* Footer acta */
+    .acta-footer {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--gris-borde);
+        font-size: 0.75rem;
+        color: #9e9e9e;
+        text-align: center;
+    }
+
+    /* Alert custom */
+    .alerta-progreso {
+        border-radius: var(--radio-sm);
+        padding: 10px 16px;
+        font-size: 0.83rem;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .alerta-progreso.warn { background: #fff8e1; border-left: 4px solid #f9a825; color: #5d4037; }
+    .alerta-progreso.ok   { background: #e8f5e9; border-left: 4px solid var(--verde-sena); color: #1b5e20; }
+    .alerta-progreso.star { background: var(--verde-suave); border-left: 4px solid #00e676; color: #1b5e20; }
+
+    /* Badge botones PDF/Print */
+    .acta-actions .btn {
+        font-size: 0.8rem;
+        padding: 5px 12px;
+    }
+
+    @media print {
+        .dashboard-main { display: block; }
+        .sidebar { display: none; }
+        .stat-grid { display: none; }
+        .mes-selector-wrap { display: none; }
+        .progreso-anual-wrap { display: none; }
+        .panel-header .acta-actions { display: none; }
+    }

@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Mis Fichas{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ficha-card {
+        background: white;
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: var(--sombra);
+        transition: all 0.3s ease;
+    }
+    
+    .ficha-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    
+    .ficha-header {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .ficha-body {
+        padding: 20px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .info-item {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 12px;
+        border-left: 4px solid var(--verde-medio);
+    }
+    
+    .info-item strong {
+        display: block;
+        color: var(--verde-oscuro);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+    
+    .badge-estado {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .badge-activa {
+        background: #27ae60;
+        color: white;
+    }
+    
+    .badge-inactiva {
+        background: #95a5a6;
+        color: white;
+    }
+    
+    .btn-accion {
+        padding: 6px 15px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.8rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-editar {
+        background: #3498db;
+        color: white;
+    }
+    
+    .btn-eliminar {
+        background: #e74c3c;
+        color: white;
+    }
+    
+    .btn-editar:hover, .btn-eliminar:hover {
+        transform: translateY(-2px);
+    }
+    
+    .alert-warning {
+        background: #fff3cd;
+        color: #856404;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border-left: 4px solid #ffc107;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-folder-open me-2" style="color: var(--verde-medio);"></i>
+        Mis Fichas
+    </h2>
+    {% if puede_gestionar_fichas %}
+    <a href="{% url 'crear_ficha' %}" class="btn btn-success">
+        <i class="fas fa-plus-circle me-2"></i>Crear Ficha
+    </a>
+    {% else %}
+    <div class="alert alert-warning mb-0">
+        <i class="fas fa-info-circle me-1"></i> Los dinamizadores de Bilingüismo y Transversal no pueden crear fichas.
+    </div>
+    {% endif %}
+</div>
+
+{% if fichas %}
+    {% for ficha in fichas %}
+    <div class="ficha-card">
+        <div class="ficha-header">
+            <div>
+                <strong><i class="fas fa-hashtag me-1"></i>Ficha {{ ficha.id_ficha }}</strong>
+                <span class="ms-2">{{ ficha.programa_formacion.nombre_programa|truncatechars:50 }}</span>
+            </div>
+            <span class="badge-estado {% if ficha.activa %}badge-activa{% else %}badge-inactiva{% endif %}">
+                {% if ficha.activa %}Activa{% else %}Inactiva{% endif %}
+            </span>
+        </div>
+        
+        <div class="ficha-body">
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong><i class="fas fa-calendar-alt me-1"></i>Fechas</strong>
+                    {{ ficha.fecha_inicio|date:"d/m/Y" }} - {{ ficha.fecha_fin|date:"d/m/Y"|default:"En curso" }}
+                </div>
+                
+                {% if ficha.horario %}
+                <div class="info-item">
+                    <strong><i class="fas fa-clock me-1"></i>Horario</strong>
+                    {{ ficha.horario.jornada }} ({{ ficha.horario.descripcion }})
+                </div>
+                {% endif %}
+                
+                {% if ficha.municipio %}
+                <div class="info-item">
+                    <strong><i class="fas fa-map-marker-alt me-1"></i>Ubicación</strong>
+                    {{ ficha.municipio.nombre_municipio }}
+                    {% if ficha.lugar %}<br><small>{{ ficha.lugar }}</small>{% endif %}
+                </div>
+                {% endif %}
+                
+                {% if ficha.ambiente %}
+                <div class="info-item">
+                    <strong><i class="fas fa-building me-1"></i>Ambiente</strong>
+                    {{ ficha.ambiente.nombre_ambiente }}
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if ficha.nombre_vocero or ficha.telefono_vocero %}
+            <div class="info-item mb-3" style="background: #e8f5e9;">
+                <strong><i class="fas fa-user me-1"></i>Contacto</strong>
+                {% if ficha.nombre_vocero %}Vocero: {{ ficha.nombre_vocero }}{% endif %}
+                {% if ficha.telefono_vocero %} | Tel: {{ ficha.telefono_vocero }}{% endif %}
+            </div>
+            {% endif %}
+            
+            <!-- Botones de acción solo si puede gestionar -->
+            {% if puede_gestionar_fichas %}
+            <div class="d-flex gap-2 mt-2">
+                <a href="{% url 'editar_ficha' ficha.id_ficha %}" class="btn-accion btn-editar">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <form method="post" action="{% url 'eliminar_ficha' ficha.id_ficha %}" style="display: inline;" onsubmit="return confirm('¿Eliminar esta ficha?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-accion btn-eliminar">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">No hay fichas registradas</h4>
+    <p>Comienza creando una nueva ficha de formación</p>
+    {% if puede_gestionar_fichas %}
+    <a href="{% url 'crear_ficha' %}" class="btn btn-success mt-2">
+        <i class="fas fa-plus-circle me-2"></i>Crear Ficha
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

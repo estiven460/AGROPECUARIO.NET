@@ -1,141 +1,397 @@
-body { 
-    background: linear-gradient(135deg, #1b5e35 0%, #2e7d52 100%); 
-    min-height: 100vh; 
+/* ============================================================
+   REGISTRO — CSS Mejorado (responsive + presentable)
+   Fuentes: DM Sans (body) + Fraunces (display)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap');
+
+/* ── Variables de diseño ── */
+:root {
+  --verde-oscuro:  #1b5e35;
+  --verde-medio:   #2e7d52;
+  --verde-claro:   #4caf7d;
+  --verde-suave:   #e8f5ee;
+  --acento:        #5cb97a;
+  --texto-oscuro:  #1a2e22;
+  --texto-gris:    #5a7268;
+  --borde:         #d4e6da;
+  --sombra: 0 8px 40px rgba(27, 94, 53, 0.13), 0 2px 8px rgba(0,0,0,0.06);
+  --radio-campo:   10px;
+  --radio-card:    18px;
+  --transicion:    0.22s ease;
 }
 
-.nav-lateral { 
-    display: none !important; 
+/* ── Reset + base ── */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  background: linear-gradient(145deg, #133f26 0%, #1e6640 45%, #266644 100%);
+  min-height: 100vh;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--texto-oscuro);
+  -webkit-font-smoothing: antialiased;
 }
 
-.wrapper { 
-    justify-content: center; 
-    align-items: flex-start; 
+/* Patrón de fondo sutil */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(92,185,122,0.12) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(27,94,53,0.18) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
 }
 
-.contenido-principal { 
-    max-width: 100% !important; 
-    width: 100%; 
-    padding: 40px 16px; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: flex-start; 
+/* ── Ocultar nav lateral en la página de registro ── */
+.nav-lateral { display: none !important; }
+.encabezado-pagina, .alertas-container { display: none !important; }
+
+/* ── Layout wrapper ── */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-.encabezado-pagina, .alertas-container { 
-    display: none !important; 
+.contenido-principal {
+  max-width: 100% !important;
+  width: 100%;
+  padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
 }
 
+/* ── Tarjeta principal ── */
 .registro-card {
-    background: #fff;
-    border: 1px solid var(--borde);
-    border-radius: 14px;
-    box-shadow: var(--sombra);
-    overflow: hidden;
-    max-width: 700px;
-    margin: 0 auto;
+  background: #fff;
+  border-radius: var(--radio-card);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  width: 100%;
+  max-width: 740px;
+  border: 1px solid rgba(255,255,255,0.5);
+  animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Cabecera de la tarjeta ── */
 .registro-card-top {
-    background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-claro));
-    padding: 24px 28px;
-    color: #fff;
+  background: linear-gradient(130deg, var(--verde-oscuro) 0%, var(--verde-medio) 60%, var(--verde-claro) 130%);
+  padding: clamp(20px, 4vw, 32px) clamp(20px, 5vw, 36px);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decoración geométrica */
+.registro-card-top::before {
+  content: '🌿';
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: clamp(60px, 12vw, 100px);
+  opacity: 0.10;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.registro-card-top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 60%, rgba(255,255,255,0.05) 100%);
 }
 
 .registro-card-top h4 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -0.3px;
+  position: relative;
+  z-index: 1;
 }
 
 .registro-card-top p {
-    font-size: 0.83rem;
-    opacity: 0.78;
-    margin: 3px 0 0;
+  font-size: clamp(0.78rem, 2vw, 0.9rem);
+  opacity: 0.82;
+  margin: 0;
+  font-weight: 400;
+  position: relative;
+  z-index: 1;
 }
 
-.registro-card-body { 
-    padding: 28px; 
+/* ── Cuerpo ── */
+.registro-card-body {
+  padding: clamp(20px, 5vw, 36px) clamp(20px, 5vw, 36px) clamp(24px, 5vw, 36px);
 }
 
-.form-label {
-    font-size: 0.83rem;
-    font-weight: 600;
-    color: var(--texto-oscuro);
-    margin-bottom: 5px;
-}
-
-.form-control, .form-select {
-    border-radius: 8px;
-    border: 1.5px solid var(--borde);
-    padding: 10px 14px;
-    font-size: 0.88rem;
-    font-family: inherit;
-    transition: border-color 0.2s;
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: var(--verde-medio);
-    box-shadow: 0 0 0 3px rgba(46,125,82,0.10);
-}
-
+/* ── Títulos de sección ── */
 .seccion-titulo {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--texto-gris);
-    border-bottom: 1px solid var(--borde);
-    padding-bottom: 8px;
-    margin: 20px 0 16px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--verde-medio);
+  border-bottom: 2px solid var(--verde-suave);
+  padding-bottom: 8px;
+  margin: 28px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.btn-registrarse {
-    width: 100%;
-    padding: 12px;
-    background: var(--verde-oscuro);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    font-family: inherit;
-    margin-top: 8px;
+.seccion-titulo:first-of-type { margin-top: 0; }
+
+/* ── Labels ── */
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-oscuro);
+  margin-bottom: 6px;
+  display: block;
 }
 
-.btn-registrarse:hover { 
-    background: var(--verde-medio); 
-    transform: translateY(-1px); 
+.form-label .fw-normal { font-weight: 400; }
+
+/* ── Inputs y selects ── */
+.form-control,
+.form-select {
+  border-radius: var(--radio-campo);
+  border: 1.5px solid var(--borde);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--texto-oscuro);
+  background: #fafcfb;
+  width: 100%;
+  transition: border-color var(--transicion), box-shadow var(--transicion), background var(--transicion);
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 1.5;
 }
 
+.form-control::placeholder {
+  color: #a0b8ac;
+  font-weight: 400;
+}
+
+.form-control:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--verde-medio);
+  background: #fff;
+  box-shadow: 0 0 0 3.5px rgba(46,125,82,0.12);
+}
+
+/* Icono de flecha para select */
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232e7d52' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+/* ── Grid principal: 2 columnas ── */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+}
+
+/* Forzar fila completa en col-md-8 */
+.col-md-8 {
+  grid-column: 1 / -1;
+}
+
+/* Eliminar márgenes internos heredados de Bootstrap */
+.col-md-6,
+.col-md-8 {
+  padding: 0;
+  margin: 0;
+}
+
+/* Campos condicionales: mantener grid de 2 col */
+#tipo_vinculacion_field,
+#coordinador_field,
+#dinamizador_field {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+#tipo_vinculacion_field .col-md-6,
+#coordinador_field .col-md-6,
+#dinamizador_field .col-md-6 {
+  padding: 0;
+  margin: 0;
+}
+
+/* Sección equipo */
+#equipo_field .row {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ── Móvil: 1 columna ── */
+@media (max-width: 560px) {
+  .row,
+  #tipo_vinculacion_field,
+  #coordinador_field,
+  #dinamizador_field,
+  #equipo_field .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Texto de ayuda ── */
+small.text-muted {
+  font-size: 0.77rem;
+  color: var(--texto-gris);
+  margin-top: 5px;
+  display: block;
+  line-height: 1.4;
+}
+
+/* ── Info de equipo ── */
 .info-equipo {
-    font-size: 0.82rem;
-    margin-top: 5px;
-    padding: 5px 8px;
-    border-radius: 6px;
-    display: inline-block;
+  font-size: 0.8rem;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  display: block;
+  font-weight: 500;
+  background: rgba(232,245,238,0.7);
+  line-height: 1.4;
+  transition: all var(--transicion);
 }
 
+/* ── Alerta de aviso ── */
+#aviso_rol { margin-top: 16px; }
+
+.alert {
+  border-radius: 10px;
+  font-size: 0.85rem;
+  padding: 12px 16px;
+  line-height: 1.5;
+}
+
+.alert-warning {
+  background: #fffbe6;
+  border: 1.5px solid #ffe082;
+  color: #7a5c00;
+}
+
+/* ── Botón principal ── */
+.btn-registrarse {
+  width: 100%;
+  padding: 13px 20px;
+  background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: all var(--transicion);
+  margin-top: 12px;
+  box-shadow: 0 4px 14px rgba(27,94,53,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-registrarse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+  opacity: 0;
+  transition: opacity var(--transicion);
+}
+
+.btn-registrarse:hover {
+  background: linear-gradient(135deg, var(--verde-medio), var(--acento));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(27,94,53,0.38);
+}
+
+.btn-registrarse:hover::before { opacity: 1; }
+
+.btn-registrarse:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(27,94,53,0.25);
+}
+
+/* ── Footer de la tarjeta ── */
 .registro-footer {
-    text-align: center;
-    margin-top: 20px;
-    font-size: 0.87rem;
-    color: var(--texto-gris);
+  text-align: center;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--borde);
+  font-size: 0.85rem;
+  color: var(--texto-gris);
 }
 
-.registro-footer a { 
-    color: var(--verde-medio); 
-    font-weight: 600; 
-    text-decoration: none; 
+.registro-footer a {
+  color: var(--verde-medio);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--transicion);
 }
 
-.registro-footer a:hover { 
-    text-decoration: underline; 
+.registro-footer a:hover {
+  color: var(--verde-oscuro);
+  text-decoration: underline;
 }
 
-.alert { 
-    border-radius: 8px; 
-    font-size: 0.88rem; 
+/* ── íconos de Font Awesome dentro de labels ── */
+.form-label i,
+label i {
+  color: var(--verde-claro);
+  margin-right: 5px;
+  font-size: 0.9em;
+}
+
+/* ── Responsive móvil fino ── */
+@media (max-width: 480px) {
+  .registro-card-body {
+    padding: 18px 16px 22px;
+  }
+
+  .registro-card-top {
+    padding: 18px 20px;
+  }
+
+  .seccion-titulo {
+    font-size: 0.68rem;
+    margin: 22px 0 14px;
+  }
+
+  .btn-registrarse {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ── Accesibilidad: focus visible para teclado ── */
+.form-control:focus-visible,
+.form-select:focus-visible,
+.btn-registrarse:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
 }

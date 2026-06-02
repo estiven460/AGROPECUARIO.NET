@@ -1,121 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block page_title %}Crear Programación{% endblock %}
+{% block page_title %}Crear Programación {% endblock %}
 
 {% block extra_css %}
-<style>
-    .form-programacion {
-        background: var(--blanco);
-        border-radius: 12px;
-        padding: 28px;
-        box-shadow: var(--sombra);
-        border: 1px solid var(--borde);
-    }
-    
-    .form-label {
-        font-weight: 600;
-        color: var(--verde-oscuro);
-        margin-bottom: 8px;
-        font-size: 0.9rem;
-    }
-    
-    .form-control, .form-select {
-        border-radius: 8px;
-        border: 1px solid var(--borde);
-        padding: 10px 15px;
-        font-size: 0.95rem;
-    }
-    
-    .form-control:focus, .form-select:focus {
-        border-color: var(--verde-medio);
-        box-shadow: 0 0 0 0.2rem rgba(46, 139, 87, 0.25);
-    }
-    
-    .btn-guardar {
-        background: var(--verde-medio);
-        color: white;
-        padding: 12px 30px;
-        border-radius: 8px;
-        font-weight: 600;
-        border: none;
-        transition: all 0.3s;
-    }
-    
-    .btn-guardar:hover {
-        background: var(--verde-oscuro);
-        transform: translateY(-2px);
-    }
-    
-    .btn-cancelar {
-        background: #f8f9fa;
-        color: #6c757d;
-        padding: 12px 30px;
-        border-radius: 8px;
-        font-weight: 600;
-        border: 1px solid var(--borde);
-        transition: all 0.3s;
-    }
-    
-    .btn-cancelar:hover {
-        background: #e9ecef;
-        color: #495057;
-    }
-    
-    .info-card {
-        background: var(--verde-suave);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 25px;
-        border-left: 5px solid var(--verde-medio);
-    }
-    
-    .info-card i {
-        color: var(--verde-medio);
-        margin-right: 10px;
-    }
-    
-    /* Estilos para los optgroup */
-    optgroup {
-        font-weight: 600;
-        color: var(--verde-oscuro);
-        background-color: var(--verde-suave);
-        padding: 5px 0;
-    }
-    
-    optgroup option {
-        font-weight: normal;
-        color: var(--texto-oscuro);
-        background-color: white;
-        padding-left: 20px;
-    }
-    
-    /* Loading spinner */
-    .loading-spinner {
-        display: inline-block;
-        width: 1rem;
-        height: 1rem;
-        border: 2px solid rgba(46, 139, 87, 0.3);
-        border-radius: 50%;
-        border-top-color: var(--verde-medio);
-        animation: spin 0.6s linear infinite;
-    }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-    
-    #resultado-loading {
-        color: var(--verde-medio);
-        font-size: 0.9rem;
-        margin-top: 5px;
-    }
-    
-    #programa-info {
-        font-size: 0.85rem;
-        margin-top: 5px;
-    }
-</style>
+<link rel="stylesheet" href="{% static 'css/crear_programacion.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -124,7 +13,6 @@
     <strong>Estás creando programación como:</strong> 
     {{ user_como_dinamizador.nombre }} (Dinamizador)
     <br>
-    <small class="text-muted">Los resultados se filtrarán automáticamente según la ficha seleccionada</small>
 </div>
 
 <div class="form-programacion">
@@ -133,93 +21,329 @@
     <form method="post" id="form-programacion">
         {% csrf_token %}
         
+        <!-- FILA 1: DOS COLUMNAS -->
         <div class="row">
-            <!-- Ficha -->
-            <div class="col-md-6 mb-3">
-                <label for="ficha-select" class="form-label">
-                    <i class="fas fa-folder-open me-1"></i>Ficha
-                </label>
-                <select name="ficha" id="ficha-select" class="form-select" required>
-                    <option value="">-- Seleccione una ficha --</option>
-                    {% for ficha in fichas %}
-                    <option value="{{ ficha.id_ficha }}">
-                        Ficha {{ ficha.id_ficha }} - {{ ficha.programa_formacion.nombre_programa|truncatechars:50 }}
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
             
-            <!-- Instructor -->
-            <div class="col-md-6 mb-3">
-                <label for="instructor-select" class="form-label">
-                    <i class="fas fa-chalkboard-teacher me-1"></i>Instructor
-                </label>
-                <select name="instructor" id="instructor-select" class="form-select" required>
-                    <option value="">-- Seleccione un instructor --</option>
-                    {% for instructor in instructores %}
-                    <option value="{{ instructor.id_usuario }}">
-                        {{ instructor.nombre }} ({{ instructor.email }})
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-            
-            <!-- Resultado de Aprendizaje (se llena dinámicamente) -->
-            <div class="col-md-6 mb-3">
-                <label for="resultado-select" class="form-label">
-                    <i class="fas fa-graduation-cap me-1"></i>Resultado de Aprendizaje
-                </label>
-                <select name="resultado" id="resultado-select" class="form-select" required disabled>
-                    <option value="">Primero seleccione una ficha</option>
-                </select>
-                <div id="resultado-loading" style="display: none;">
-                    <span class="loading-spinner"></span> Cargando resultados...
+            <!-- ========== COLUMNA IZQUIERDA ========== -->
+            <div class="col-md-6">
+                <!-- Ficha (Searchable Select) -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-folder-open me-1"></i>1. Ficha
+                    </label>
+                    <input type="hidden" name="ficha" id="ficha-select-hidden">
+                    <div class="searchable-select" id="ss-ficha">
+                        <div class="ss-trigger" id="ss-ficha-trigger">
+                            <span class="ss-placeholder">-- Buscar ficha por código --</span>
+                            <i class="fas fa-chevron-down ss-arrow"></i>
+                        </div>
+                        <div class="ss-dropdown" id="ss-ficha-dropdown">
+                            <div class="ss-search-wrap">
+                                <i class="fas fa-search ss-search-icon"></i>
+                                <input type="text" id="ss-ficha-search" class="ss-search" placeholder="Buscar por código de ficha..." autocomplete="off">
+                            </div>
+                            <div id="ss-ficha-body">
+                                <div class="ss-loading">
+                                    <span class="ss-spinner"></span> Cargando fichas...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ficha-error" class="error-msg" style="display:none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Debe seleccionar una ficha</span>
+                    </div>
                 </div>
-                <div id="programa-info" class="small text-muted"></div>
+
+                <!-- Instructor -->
+                <div class="mb-3">
+                    <label for="instructor-select" class="form-label">
+                        <i class="fas fa-chalkboard-teacher me-1"></i>Instructor
+                    </label>
+                    <select name="instructor" id="instructor-select" class="form-select" required>
+                        <option value="">-- Seleccione un instructor --</option>
+                    </select>
+                    <div id="instructor-loading" style="display: none;" class="mt-1">
+                        <span class="loading-spinner"></span> <small>Cargando instructores...</small>
+                    </div>
+                    <small id="instructor-count" class="text-muted"></small>
+                    <div id="alerta-distancia" class="mt-2" style="display: none;">
+                        <div class="alert alert-warning py-1 px-2 mb-0 small">
+                            <i class="fas fa-map-marker-alt me-1"></i>
+                            <span id="distancia-mensaje"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competencia -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-tasks me-1"></i>2. Competencia
+                    </label>
+                    <input type="hidden" name="competencia" id="competencia-select">
+                    <div class="searchable-select ss-disabled" id="ss-competencia">
+                        <div class="ss-trigger" id="ss-competencia-trigger">
+                            <span class="ss-placeholder">Primero seleccione una ficha</span>
+                            <i class="fas fa-chevron-down ss-arrow"></i>
+                        </div>
+                        <div class="ss-dropdown" id="ss-competencia-dropdown">
+                            <div class="ss-search-wrap">
+                                <i class="fas fa-search ss-search-icon"></i>
+                                <input type="text" id="ss-competencia-search" class="ss-search" placeholder="Buscar competencia..." autocomplete="off">
+                            </div>
+                            <ul class="ss-list" id="ss-competencia-list"></ul>
+                            <p class="ss-empty" id="ss-competencia-empty" style="display:none;">Sin resultados</p>
+                        </div>
+                    </div>
+                    <div id="competencia-loading" style="display:none;">
+                        <span class="loading-spinner"></span> Cargando...
+                    </div>
+                </div>
+
+                <!-- Semana de Inicio -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-calendar-alt me-1"></i>Semana de Inicio
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-success text-white"><i class="fas fa-calendar-day"></i></span>
+                        <input type="date" name="fecha_inicio" id="fecha-inicio" class="form-control" required>
+                    </div>
+                    <small class="text-muted">Se calcula automáticamente desde la ficha</small>
+                </div>
+
+                <!-- Horario de Clase (Desde - Hasta) -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-clock me-1"></i>Horario de Clase
+                    </label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-success text-white">Desde</span>
+                                <select name="hora_desde" id="hora-desde" class="form-select" required>
+                                    <option value="">Hora inicio</option>
+                                    <option value="07:00">07:00 AM</option>
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="13:00">01:00 PM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                    <option value="17:00">05:00 PM</option>
+                                    <option value="18:00">06:00 PM</option>
+                                    <option value="19:00">07:00 PM</option>
+                                    <option value="20:00">08:00 PM</option>
+                                    <option value="21:00">09:00 PM</option>
+                                    <option value="22:00">10:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="input-group">
+                                <span class="input-group-text bg-danger text-white">Hasta</span>
+                                <select name="hora_hasta" id="hora-hasta" class="form-select" required>
+                                    <option value="">Hora fin</option>
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="13:00">01:00 PM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                    <option value="17:00">05:00 PM</option>
+                                    <option value="18:00">06:00 PM</option>
+                                    <option value="19:00">07:00 PM</option>
+                                    <option value="20:00">08:00 PM</option>
+                                    <option value="21:00">09:00 PM</option>
+                                    <option value="22:00">10:00 PM</option>     
+                                    <option value="23:00">11:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-1">
+                        <div class="alert alert-success py-1 px-2 mb-0 small" id="rango-horas" style="display: none;">
+                            <i class="fas fa-clock"></i> <span id="rango-texto"></span>
+                        </div>
+                        <input type="hidden" name="horas" id="horas-hidden">
+                    </div>
+                </div>
             </div>
             
-            <!-- Ambiente -->
-            <div class="col-md-6 mb-3">
-                <label for="ambiente-select" class="form-label">
-                    <i class="fas fa-building me-1"></i>Ambiente
-                </label>
-                <select name="ambiente" id="ambiente-select" class="form-select" required>
-                    <option value="">-- Seleccione un ambiente --</option>
-                    {% for ambiente in ambientes %}
-                    <option value="{{ ambiente.id_ambiente }}">
-                        {{ ambiente.nombre_ambiente }} (Cap: {{ ambiente.capacidad }})
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-            
-            <!-- Fecha inicio -->
-            <div class="col-md-4 mb-3">
-                <label for="fecha-inicio" class="form-label">
-                    <i class="fas fa-calendar-alt me-1"></i>Fecha Inicio (Lunes)
-                </label>
-                <input type="date" name="fecha_inicio" id="fecha-inicio" class="form-control" required>
-                <small class="text-muted">La fecha fin se calculará automáticamente (5 días)</small>
-            </div>
-            
-            <!-- Horas -->
-            <div class="col-md-4 mb-3">
-                <label for="horas" class="form-label">
-                    <i class="fas fa-clock me-1"></i>Horas Programadas
-                </label>
-                <input type="number" name="horas" id="horas" class="form-control" min="1" max="48" required>
-            </div>
-            
-            <!-- Observaciones -->
-            <div class="col-md-12 mb-4">
-                <label for="observaciones" class="form-label">
-                    <i class="fas fa-comment me-1"></i>Observaciones
-                </label>
-                <textarea name="observaciones" id="observaciones" class="form-control" rows="3" placeholder="Notas adicionales..."></textarea>
+            <!-- ========== COLUMNA DERECHA ========== -->
+            <div class="col-md-6">
+                <!-- Filtro por Equipo Ejecutor -->
+                <div class="equipo-filtro-container mb-3">
+                    <label class="form-label mb-1">
+                        <i class="fas fa-users me-1"></i>Filtrar por Equipo Ejecutor
+                    </label>
+                    <select id="equipo-filtro" class="form-select">
+                        <option value="">-- Seleccione un equipo --</option>
+                        {% for equipo in equipos_ejecutores %}
+                        <option value="{{ equipo.id_equipo }}">
+                            {{ equipo.nombre_equipo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">
+                        <i class="fas fa-filter me-1"></i>Selecciona un equipo para ver sus instructores
+                    </small>
+                </div>
+
+                <!-- Ambiente -->
+                <div class="mb-3">
+                    <label for="ambiente-select" class="form-label">
+                        <i class="fas fa-building me-1"></i>Ambiente
+                    </label>
+                    <select name="ambiente" id="ambiente-select" class="form-select" required>
+                        <option value="">-- Seleccione un ambiente --</option>
+                        {% for ambiente in ambientes %}
+                        <option value="{{ ambiente.id_ambiente }}">
+                            {{ ambiente.nombre_ambiente }} 
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Resultado de Aprendizaje -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-graduation-cap me-1"></i>3. Resultado de Aprendizaje
+                    </label>
+                    <input type="hidden" name="resultado" id="resultado-select">
+                    <div class="searchable-select ss-disabled" id="ss-resultado">
+                        <div class="ss-trigger" id="ss-resultado-trigger">
+                            <span class="ss-placeholder">🔍 Buscar resultado por nombre...</span>
+                            <i class="fas fa-chevron-down ss-arrow"></i>
+                        </div>
+                        <div class="ss-dropdown" id="ss-resultado-dropdown">
+                            <div class="ss-search-wrap">
+                                <i class="fas fa-search ss-search-icon"></i>
+                                <input type="text" id="ss-resultado-search" class="ss-search" placeholder="Buscar resultado..." autocomplete="off">
+                            </div>
+                            <ul class="ss-list" id="ss-resultado-list"></ul>
+                            <p class="ss-empty" id="ss-resultado-empty" style="display:none;">Sin resultados</p>
+                        </div>
+                    </div>
+                    <div id="resultado-loading" style="display:none;">
+                        <span class="loading-spinner"></span> Cargando resultados...
+                    </div>
+                    <div id="resultado-info" class="small text-muted mt-1"></div>
+                </div>
+
+                <!-- Fecha Fin y Total Horas en la misma fila -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="fecha-fin" class="form-label">
+                            <i class="fas fa-calendar-check me-1"></i>Fecha Fin
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-secondary text-white"><i class="fas fa-calendar-check"></i></span>
+                            <input type="date" name="fecha_fin" id="fecha-fin" class="form-control campo-deshabilitado" readonly>
+                        </div>
+                        <small class="text-muted">Según días seleccionados</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="fas fa-hourglass-half me-1"></i>Total Horas
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-info text-white"><i class="fas fa-calculator"></i></span>
+                            <input type="text" id="total-horas" class="form-control" readonly placeholder="0 horas">
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        
-        <div class="d-flex gap-3">
+
+        <!-- FILA COMPLETA: Días de la semana -->
+        <div class="row mt-2">
+            <div class="col-12">
+                <label class="form-label">
+                    <i class="fas fa-calendar-week me-1"></i>Días de Programación
+                </label>
+                <div class="btn-group w-100" role="group" id="dias-semana">
+                    <input type="checkbox" class="btn-check" id="dia-lun" autocomplete="off" value="LUN">
+                    <label class="btn btn-outline-success" for="dia-lun">Lunes</label>
+                    
+                    <input type="checkbox" class="btn-check" id="dia-mar" autocomplete="off" value="MAR">
+                    <label class="btn btn-outline-success" for="dia-mar">Martes</label>
+                    
+                    <input type="checkbox" class="btn-check" id="dia-mie" autocomplete="off" value="MIE">
+                    <label class="btn btn-outline-success" for="dia-mie">Miércoles</label>
+                    
+                    <input type="checkbox" class="btn-check" id="dia-jue" autocomplete="off" value="JUE">
+                    <label class="btn btn-outline-success" for="dia-jue">Jueves</label>
+                    
+                    <input type="checkbox" class="btn-check" id="dia-vie" autocomplete="off" value="VIE">
+                    <label class="btn btn-outline-success" for="dia-vie">Viernes</label>
+                    
+                    <input type="checkbox" class="btn-check" id="dia-sab" autocomplete="off" value="SAB">
+                    <label class="btn btn-outline-success" for="dia-sab">Sábado</label>
+                </div>
+                <input type="hidden" name="dias_seleccionados" id="dias-seleccionados-hidden" value="">
+                
+                <!-- Resumen de fechas -->
+                <div id="resumen-fechas" class="alert alert-info mt-2 py-2 small" style="display: none;">
+                    <i class="fas fa-calendar-week me-2"></i>
+                    <strong>Programación:</strong> <span id="resumen-fechas-texto"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA COMPLETA: Detalle de Ficha -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div id="ficha-detalle" class="ficha-detalle-card">
+                    <h6 class="mb-2"><i class="fas fa-info-circle me-2"></i>Detalles de la Ficha</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="ficha-detalle-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span><strong>Municipio:</strong> <span id="detalle-municipio">-</span></span>
+                            </div>
+                            <div class="ficha-detalle-item">
+                                <i class="fas fa-clock"></i>
+                                <span><strong>Horario:</strong> <span id="detalle-horario">-</span></span>
+                            </div>
+                            <div class="ficha-detalle-item">
+                                <i class="fas fa-map-pin"></i>
+                                <span><strong>Lugar:</strong> <span id="detalle-lugar">-</span></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="ficha-detalle-item">
+                                <i class="fas fa-user-tie"></i>
+                                <span><strong>Dinamizador:</strong> <span id="detalle-dinamizador">-</span></span>
+                            </div>
+                            <div class="ficha-detalle-item">
+                                <i class="fas fa-user"></i>
+                                <span><strong>Vocero:</strong> <span id="detalle-vocero">-</span> - <span id="detalle-telefono">-</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA COMPLETA: Información de la semana -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="fecha-info" id="semana-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <span id="semana-texto">Seleccione una fecha de inicio para ver el rango de la semana</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="d-flex gap-3 mt-4">
             <button type="submit" class="btn-guardar">
                 <i class="fas fa-save me-2"></i>Guardar Programación
             </button>
@@ -229,150 +353,10 @@
         </div>
     </form>
 </div>
-{% endblock %}
 
-{% block extra_js %}
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Elementos del DOM
-    const fichaSelect = document.getElementById('ficha-select');
-    const resultadoSelect = document.getElementById('resultado-select');
-    const instructorSelect = document.getElementById('instructor-select');
-    const fechaInput = document.getElementById('fecha-inicio');
-    
-    // Validar que existan los elementos necesarios
-    if (!fichaSelect || !resultadoSelect) {
-        console.error('No se encontraron los elementos necesarios');
-        return;
-    }
-    
-    // Configurar fecha mínima (hoy)
-    if (fechaInput) {
-        const hoy = new Date().toISOString().split('T')[0];
-        fechaInput.setAttribute('min', hoy);
-    }
-    
-    // Evento cuando cambia la ficha
-    fichaSelect.addEventListener('change', function() {
-        const fichaId = this.value;
-        const loadingDiv = document.getElementById('resultado-loading');
-        const infoDiv = document.getElementById('programa-info');
-        
-        // Resetear select de resultados
-        resultadoSelect.innerHTML = '<option value="">Seleccione un resultado</option>';
-        resultadoSelect.disabled = true;
-        
-        if (infoDiv) infoDiv.innerHTML = '';
-        
-        if (!fichaId) {
-            resultadoSelect.innerHTML = '<option value="">Primero seleccione una ficha</option>';
-            return;
-        }
-        
-        // Mostrar loading
-        if (loadingDiv) loadingDiv.style.display = 'block';
-        
-        // Hacer petición AJAX
-        fetch(`/api/get-resultados/?ficha_id=${fichaId}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Error en la respuesta del servidor');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (loadingDiv) loadingDiv.style.display = 'none';
-                
-                if (data.success) {
-                    // Mostrar información del programa
-                    if (infoDiv) {
-                        infoDiv.innerHTML = `
-                            <i class="fas fa-info-circle text-success me-1"></i>
-                            Programa: <strong>${data.programa}</strong> | 
-                            ${data.resultados.length} resultados encontrados
-                        `;
-                    }
-                    
-                    // Limpiar y llenar el select de resultados
-                    resultadoSelect.innerHTML = '<option value="">-- Seleccione un resultado --</option>';
-                    
-                    if (data.resultados.length === 0) {
-                        resultadoSelect.innerHTML += '<option value="" disabled>No hay resultados para esta ficha</option>';
-                    } else {
-                        // Agrupar por competencia
-                        let currentCompetencia = '';
-                        let optgroup = null;
-                        
-                        data.resultados.forEach(res => {
-                            // Si cambia la competencia, crear nuevo optgroup
-                            if (res.competencia !== currentCompetencia) {
-                                currentCompetencia = res.competencia;
-                                optgroup = document.createElement('optgroup');
-                                optgroup.label = `${res.competencia} - ${res.competencia_nombre}`;
-                                resultadoSelect.appendChild(optgroup);
-                            }
-                            
-                            // Crear opción
-                            const option = document.createElement('option');
-                            option.value = res.id;
-                            option.textContent = `${res.nombre} (${res.horas}h)`;
-                            option.title = res.competencia_nombre;
-                            
-                            // Agregar al optgroup correspondiente
-                            if (optgroup) {
-                                optgroup.appendChild(option);
-                            } else {
-                                resultadoSelect.appendChild(option);
-                            }
-                        });
-                    }
-                    
-                    resultadoSelect.disabled = false;
-                } else {
-                    resultadoSelect.innerHTML = '<option value="">Error al cargar resultados</option>';
-                    if (infoDiv) {
-                        infoDiv.innerHTML = `<span class="text-danger">Error: ${data.error || 'Desconocido'}</span>`;
-                    }
-                }
-            })
-            .catch(error => {
-                if (loadingDiv) loadingDiv.style.display = 'none';
-                console.error('Error:', error);
-                resultadoSelect.innerHTML = '<option value="">Error de conexión</option>';
-                if (infoDiv) {
-                    infoDiv.innerHTML = '<span class="text-danger">Error al conectar con el servidor</span>';
-                }
-            });
-    });
-    
-    // Validar formulario antes de enviar
-    document.getElementById('form-programacion').addEventListener('submit', function(e) {
-        const ficha = fichaSelect.value;
-        const instructor = instructorSelect ? instructorSelect.value : null;
-        const resultado = resultadoSelect.value;
-        const ambiente = document.getElementById('ambiente-select') ? document.getElementById('ambiente-select').value : null;
-        const fecha = fechaInput ? fechaInput.value : null;
-        const horas = document.getElementById('horas') ? document.getElementById('horas').value : null;
-        
-        let errores = [];
-        
-        if (!ficha) errores.push('Debe seleccionar una ficha');
-        if (!instructor) errores.push('Debe seleccionar un instructor');
-        if (!resultado) errores.push('Debe seleccionar un resultado de aprendizaje');
-        if (!ambiente) errores.push('Debe seleccionar un ambiente');
-        if (!fecha) errores.push('Debe seleccionar una fecha de inicio');
-        if (!horas) errores.push('Debe ingresar las horas programadas');
-        
-        if (errores.length > 0) {
-            e.preventDefault();
-            alert('Por favor complete los siguientes campos:\n- ' + errores.join('\n- '));
-        }
-    });
-    
-    // Si hay una ficha preseleccionada (útil para edición), disparar el evento
-    if (fichaSelect.value) {
-        fichaSelect.dispatchEvent(new Event('change'));
-    }
-});
-</script>
+<!-- Campo oculto con ID del dinamizador para AJAX -->
+<input type="hidden" id="user-como-dinamizador-id" value="{{ user_como_dinamizador.id_usuario }}">
+
+<script src="{% static 'js/crear_programacion.js' %}"></script>
+
 {% endblock %}

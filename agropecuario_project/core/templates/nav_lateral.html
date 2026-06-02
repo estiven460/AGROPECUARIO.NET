@@ -5,10 +5,15 @@
         <div class="logo-texto">🌿 SENA Agropecuario</div>
         <div class="logo-sub">Sistema de Gestión</div>
         <div class="usuario-nombre">{{ user.nombre }}</div>
-        <span class="usuario-rol">{{ user.rol.nombre_rol|title }}</span>
+        <div class="usuario-roles-fila">
+            {% for rol in roles_flat %}
+                <span class="usuario-rol">{{ rol|title }}</span>
+            {% endfor %}
+        </div>
     </div>
 
     <nav>
+        
         <ul>
             <!-- Dashboard - siempre visible -->
             <li class="{% if request.path == '/dashboard/' %}activo{% endif %}">
@@ -18,106 +23,93 @@
                 </a>
             </li>
 
-            <!-- SI TIENE MÚLTIPLES ROLES, MOSTRAR MENÚ COMPLETO -->
-            {% if multiple_roles %}
-                <!-- Sección de Dinamizador -->
-                <li class="nav-seccion">Mis Instructores</li>
-                <li>
-                    <a href="{% url 'listar_programaciones' %}">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Ver Programaciones</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'crear_programacion' %}">
-                        <i class="fas fa-plus-circle"></i>
-                        <span>Asignar Programación</span>
-                    </a>
-                </li>
+            <!-- SECCIÓN DINAMIZADOR - Visible si el usuario tiene rol de dinamizador -->
+            {% if 'dinamizador' in roles_flat %}
+            <li class="nav-seccion">Mis Instructores</li>
+            <li class="{% if request.path == '/programaciones/' %}activo{% endif %}">
+                <a href="{% url 'listar_programaciones' %}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Ver Programaciones</span>
+                </a>
+            </li>
+            <li class="{% if request.path == '/programaciones/crear/' %}activo{% endif %}">
+                <a href="{% url 'crear_programacion' %}">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Asignar Programación</span>
+                </a>
+            </li>
+            
+            <!-- Radicados para dinamizador - con parámetro vista=dinamizador -->
+            <li class="nav-seccion">Actividades pendientes </li>
+            <li class="{% if request.path == '/radicados/' and request.GET.vista == 'dinamizador' %}activo{% endif %}">
+                <a href="{% url 'listar_radicados' %}?vista=dinamizador">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Actividades pendientes</span>
+                </a>
+            </li>
 
-                <!-- Separador visual -->
-                <li class="nav-seccion separador">Mi Formación</li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Mi Programación</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-user-tie"></i>
-                        <span>Mi Dinamizador</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-book-open"></i>
-                        <span>Resultados</span>
-                    </a>
-                </li>
+            <li class="nav-seccion">Gestión de Fichas</li>
+            <li class="{% if request.path == '/fichas/' %}activo{% endif %}">
+                <a href="{% url 'listar_fichas' %}">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Mis Fichas</span>
+                </a>
+            </li>
+            <li class="{% if request.path == '/fichas/crear/' %}activo{% endif %}">
+                <a href="{% url 'crear_ficha' %}">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Crear Ficha</span>
+                </a>
+            </li>
+            {% endif %}
 
-            <!-- SI TIENE UN SOLO ROL, MOSTRAR MENÚ ESPECÍFICO -->
-            {% else %}
-                <!-- Menú para COORDINADOR -->
-                {% if user.rol.nombre_rol == 'coordinador' %}
-                <li class="nav-seccion">Gestión</li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-users"></i>
-                        <span>Dinamizadores</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-chalkboard-teacher"></i>
-                        <span>Instructores</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Programaciones</span>
-                    </a>
-                </li>
+            <!-- SECCIÓN INSTRUCTOR - Visible si el usuario tiene rol de instructor -->
+            {% if 'instructor' in roles_flat %}
+            <li class="nav-seccion">Mi Formación</li>
+            <li>
+                <a href="{% url 'mi_programacion' %}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Mi Programación</span>
+                </a>
+            </li>
+            <li class="{% if request.path == '/radicados/' and request.GET.vista != 'dinamizador' %}activo{% endif %}">
+                <a href="{% url 'listar_radicados' %}?vista=instructor">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Actividad adicional</span>
+                </a>
+            </li>
+            {% endif %}
 
-                <!-- Menú para DINAMIZADOR (solo rol) -->
-                {% elif user.rol.nombre_rol == 'dinamizador' %}
-                <li class="nav-seccion">Mis Instructores</li>
-                <li>
-                    <a href="{% url 'listar_programaciones' %}">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Ver Programaciones</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'crear_programacion' %}">
-                        <i class="fas fa-plus-circle"></i>
-                        <span>Asignar Programación</span>
-                    </a>
-                </li>
-
-                <!-- Menú para INSTRUCTOR (solo rol) -->
-                {% elif user.rol.nombre_rol == 'instructor' %}
-                <li class="nav-seccion">Mi Formación</li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-calendar-alt"></i>
-                        <span>Mi Programación</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-user-tie"></i>
-                        <span>Mi Dinamizador</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#">
-                        <i class="fas fa-book-open"></i>
-                        <span>Resultados</span>
-                    </a>
-                </li>
-                {% endif %}
+            <!-- SECCIÓN COORDINADOR - Visible si el usuario tiene rol de coordinador -->
+            {% if 'coordinador' in roles_flat %}
+            <li class="nav-seccion">Gestión</li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-users"></i>
+                    <span>Dinamizadores</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>Instructores</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Programaciones</span>
+                </a>
+            </li>
+            
+            <!-- Radicados para coordinador - con parámetro vista=coordinador -->
+            <li class="nav-seccion">Actividades adicionales </li>
+            <li class="{% if request.path == '/radicados/' and request.GET.vista == 'coordinador' %}activo{% endif %}">
+                <a href="{% url 'listar_radicados' %}?vista=coordinador">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Actividades Pendientes</span>
+                </a>
+            </li>
             {% endif %}
 
             <!-- Común a todos -->
@@ -130,21 +122,4 @@
             </li>
         </ul>
     </nav>
-
-    <!-- Selector de roles (opcional, puedes eliminarlo si no quieres) -->
-    {% if multiple_roles and False %}
-    <div class="cambio-rol">
-        <p class="cambio-rol-titulo">Cambiar rol</p>
-        {% for rol_info in roles_usuario %}
-        <form method="post" action="{% url 'cambiar_rol' %}">
-            {% csrf_token %}
-            <input type="hidden" name="rol_id" value="{{ rol_info.id }}">
-            <button type="submit" class="btn-rol {% if rol_info.activo %}activo{% endif %}">
-                <i class="fas {% if rol_info.rol == 'instructor' %}fa-chalkboard-teacher{% else %}fa-user-tie{% endif %}"></i>
-                <span>{{ rol_info.rol|title }}</span>
-            </button>
-        </form>
-        {% endfor %}
-    </div>
-    {% endif %}
 </div>

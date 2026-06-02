@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Actualizar Coordenadas{% endblock %}
+
+{% block extra_css %}
+<style>
+    .coordenadas-card {
+        background: white;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borde);
+    }
+    
+    .estado-municipios {
+        max-height: 300px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+    }
+    
+    .municipio-item {
+        padding: 5px 0;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 0.9rem;
+    }
+    
+    .municipio-item .badge {
+        font-size: 0.7rem;
+        margin-left: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="coordenadas-card">
+            <h4 class="mb-4">
+                <i class="fas fa-map-marker-alt me-2" style="color: var(--verde-medio);"></i>
+                Actualizar Coordenadas de Municipios
+            </h4>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>¿Qué hace esta herramienta?</strong><br>
+                Obtiene automáticamente las coordenadas (latitud y longitud) de todos los municipios del Cauca 
+                utilizando la API gratuita de OpenStreetMap. Esto permite calcular distancias entre fichas e instructores.
+            </div>
+            
+            <div class="alert alert-warning">
+                <i class="fas fa-clock me-2"></i>
+                <strong>Tiempo estimado:</strong> El proceso puede tomar varios segundos. 
+                Se hará una petición por municipio (1 segundo entre cada uno).
+            </div>
+            
+            <button id="btn-actualizar-coordenadas" class="btn btn-success btn-lg w-100">
+                <i class="fas fa-sync-alt me-2"></i>Iniciar Actualización
+            </button>
+            
+            <div id="resultado" class="mt-4" style="display: none;">
+                <div class="alert" id="mensaje-resultado"></div>
+            </div>
+            
+            <div class="mt-4">
+                <h6><i class="fas fa-list me-2"></i>Municipios registrados:</h6>
+                <div class="estado-municipios" id="lista-municipios">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Cargando municipios...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Cargar lista de municipios
+fetch('/api/listar-municipios/')
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('lista-municipios');
+        if (data.municipios) {
+            let html = '<div class="row">';
+            data.municipios.forEach(m => {
+                const tieneCoords = m.latitud && m.longitud;
+                html += `
+                    <div class="col-md-6 municipio-item">
+                        <i class="fas fa-map-pin me-1" style="color: ${tieneCoords ? '#27ae60' : '#e74c3c'}"></i>
+                        ${m.nombre}
+                        ${tieneCoords ? '<span class="badge bg-success">✓</span>' : '<span class="badge bg-danger">Sin coordenadas</span>'}
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+    })
+    .catch(error => {
+        document.getElementById('lista-municipios').innerHTML = '<div class="text-danger">Error al cargar municipios</div>';
+    });
+
+// Actualizar coordenadas
+document.getElementById('btn-actualizar-coordenadas').addEventListener('click', function() {
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Actualizando coordenadas...';
+    
+    fetch('/api/actualizar-coordenadas/')
+        .then(response => response.json())
+        .then(data => {
+            const resultadoDiv = document.getElementById('resultado');
+            const mensajeDiv = document.getElementById('mensaje-resultado');
+            
+            resultadoDiv.style.display = 'block';
+            
+            if (data.errores && data.errores.length > 0) {
+                mensajeDiv.className = 'alert alert-warning';
+                mensajeDiv.innerHTML = `
+                    <strong>✅ ${data.actualizados} municipios actualizados</strong><br>
+                    <strong>❌ Errores (${data.errores.length}):</strong> ${data.errores.join(', ')}<br>
+                    <small class="text-muted">Puedes intentar actualizar manualmente los que fallaron.</small>
+                `;
+            } else {
+                mensajeDiv.className = 'alert alert-success';
+                mensajeDiv.innerHTML = `<strong>✅ Éxito!</strong> ${data.actualizados} municipios actualizados correctamente.`;
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sync-alt me-2"></i>Iniciar Actualización';
+            
+            // Recargar lista de municipios
+            setTimeout(() => location.reload(), 2000);
+        })
+        .catch(error => {
+            const resultadoDiv = document.getElementById('resultado');
+            const mensajeDiv = document.getElementById('mensaje-resultado');
+            
+            resultadoDiv.style.display = 'block';
+            mensajeDiv.className = 'alert alert-danger';
+            mensajeDiv.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sync-alt me-2"></i>Iniciar Actualización';
+        });
+});
+</script>
+
+{% endblock %}

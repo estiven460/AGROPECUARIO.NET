@@ -9,169 +9,707 @@
 
 {% block content %}
 
+<!-- =========================================== -->
+<!-- VISTA PARA COORDINADOR -->
+<!-- =========================================== -->
+{% if user.rol.nombre_rol == 'coordinador' %}
+
 <div class="bienvenida-banner">
     <div>
-        <h4>Bienvenido, {{ user.nombre }} </h4>
-        <p>Aquí tienes un resumen de tu actividad en el sistema.</p>
+        <h4><i class="fas fa-clipboard-list me-2"></i>Panel de Coordinación</h4>
+        <p class="roles-badge-fila mt-1 mb-1">
+            {% for rol in roles_flat %}
+                <span class="roles-badge">{{ rol|title }}</span>
+                {% if not forloop.last %}<span class="roles-sep">—</span>{% endif %}
+            {% endfor %}
+        </p>
+        <p class="mb-0" style="opacity:0.8; font-size:0.85rem;">Supervisión de equipos y actividades — {% now "d/m/Y" %}</p>
+    </div>
+    <div class="icono"><i class="fas fa-building"></i></div>
+</div>
+
+<!-- Tarjetas de estadísticas para Coordinador -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon azul"><i class="fas fa-user-tie"></i></div>
+        <div>
+            <div class="stat-numero">{{ total_dinamizadores|default:"0" }}</div>
+            <div class="stat-etiqueta">Dinamizadores</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon verde"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div>
+            <div class="stat-numero">{{ total_instructores|default:"0" }}</div>
+            <div class="stat-etiqueta">Instructores</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon naranja"><i class="fas fa-clock"></i></div>
+        <div>
+            <div class="stat-numero">{{ radicados_pendientes|default:"0" }}</div>
+            <div class="stat-etiqueta">Radicados Pendientes</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon morado"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <div class="stat-numero">{{ programaciones_mes|default:"0" }}</div>
+            <div class="stat-etiqueta">Programac. este mes</div>
+        </div>
+    </div>
+</div>
+
+<!-- RADICADOS PENDIENTES DE APROBACIÓN -->
+<div class="panel mb-4">
+    <div class="panel-header" style="background: #f39c12; color: white;">
+        <span class="panel-title">
+            <i class="fas fa-clock me-2"></i>
+            Actividades Adicionales Pendientes
+        </span>
+        <span class="badge bg-dark">{{ radicados_pendientes|default:"0" }} pendientes</span>
+    </div>
+    <div class="panel-body">
+        {% if radicados_pendientes_list %}
+            {% for rad in radicados_pendientes_list %}
+            <div class="radicado-pendiente" style="background: #fff3cd; border-left: 4px solid #f39c12; padding: 12px; margin-bottom: 10px; border-radius: 8px;">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <strong>{{ rad.nombre_radicado }}</strong>
+                        <br>
+                        <small>
+                            <i class="fas fa-user me-1"></i>{{ rad.instructor.nombre }} |
+                            <i class="fas fa-calendar me-1"></i>{{ rad.fecha_inicio|date:"d/m/Y" }} - {{ rad.fecha_fin|date:"d/m/Y" }} |
+                            <i class="fas fa-clock me-1"></i>{{ rad.total_horas }} horas
+                        </small>
+                    </div>
+                    <form method="post" action="{% url 'aprobar_radicado' rad.id_radicado %}" class="mt-2 mt-sm-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('¿Aprobar esta actividad como Coordinador?\n\nUna vez aprobado, el Dinamizador ya no podrá aprobarlo.')">
+                            <i class="fas fa-check-circle me-1"></i>Aprobar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted text-center mb-0">
+                <i class="fas fa-check-circle me-1 text-success"></i>
+                No hay actividades adicionales pendientes de aprobación
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- EQUIPOS EJECUTORES A CARGO -->
+<div class="panel mb-4">
+    <div class="panel-header verde">
+        <span class="panel-title">
+            <i class="fas fa-users me-2"></i>
+            Equipos Ejecutores a tu cargo
+        </span>
+    </div>
+    <div class="panel-body p-0">
+        {% if equipos_coordinador %}
+            {% for equipo in equipos_coordinador %}
+            <div class="equipo-card" style="border-bottom: 1px solid #e0e0e0;">
+                <div class="equipo-header" style="background: #f5f5f5; padding: 12px 16px; cursor: pointer;" onclick="toggleEquipo('equipo-{{ equipo.id_equipo }}')">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-users me-2" style="color: var(--verde-sena);"></i><strong>{{ equipo.nombre_equipo }}</strong></span>
+                        <span class="badge bg-secondary">{{ equipo.total_instructores }} instructores</span>
+                    </div>
+                </div>
+                <div id="equipo-{{ equipo.id_equipo }}" class="equipo-body" style="display: none; padding: 12px 16px;">
+                    {% if equipo.instructores %}
+                        {% for instructor in equipo.instructores %}
+                        <div class="instructor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0;">
+                            <div>
+                                <div class="instructor-nombre" style="font-weight: 600;">{{ instructor.nombre }}</div>
+                                <div class="instructor-email" style="font-size: 0.7rem; color: #757575;">{{ instructor.email }}</div>
+                            </div>
+                            <div class="instructor-horas" style="background: #e8f5e9; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem;">
+                                <i class="fas fa-clock me-1"></i>{{ instructor.horas_mes|default:"0" }} h/mes
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-2 mb-0">No hay instructores asignados</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="p-4 text-center">
+                <i class="fas fa-info-circle fa-2x text-muted mb-2"></i>
+                <p class="text-muted mb-0">No tienes equipos ejecutores asignados</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- RESÚMENES RÁPIDOS -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel">
+            <div class="panel-header" style="background: #3498db; color: white;">
+                <span class="panel-title"><i class="fas fa-chart-line me-2"></i>Programaciones este mes</span>
+            </div>
+            <div class="panel-body text-center">
+                <h2 class="mb-0" style="font-size: 2rem;">{{ programaciones_mes|default:"0" }}</h2>
+                <small class="text-muted">programaciones realizadas</small>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small text-muted">Total horas</div>
+                        <strong>{{ total_horas_mes|default:"0" }} h</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel">
+            <div class="panel-header" style="background: #9b59b6; color: white;">
+                <span class="panel-title"><i class="fas fa-file-alt me-2"></i>Radicados</span>
+            </div>
+            <div class="panel-body text-center">
+                <div class="row">
+                    <div class="col-6">
+                        <h3 class="mb-0 text-success">{{ radicados_aprobados_coordinador|default:"0" }}</h3>
+                        <small class="text-muted">Aprobados</small>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="mb-0 text-warning">{{ radicados_pendientes|default:"0" }}</h3>
+                        <small class="text-muted">Pendientes</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleEquipo(id) {
+    const elemento = document.getElementById(id);
+    if (elemento) {
+        if (elemento.style.display === 'none' || elemento.style.display === '') {
+            elemento.style.display = 'block';
+        } else {
+            elemento.style.display = 'none';
+        }
+    }
+}
+</script>
+
+<!-- =========================================== -->
+<!-- VISTA PARA INSTRUCTOR -->
+<!-- =========================================== -->
+{% elif user.rol.nombre_rol == 'instructor' %}
+
+<div class="bienvenida-banner">
+    <div>
+        <h4><i class="fas fa-seedling me-2"></i>Bienvenido, {{ user.nombre }}</h4>
+        <p class="roles-badge-fila mt-1 mb-1">
+            {% for rol in roles_flat %}
+                <span class="roles-badge">{{ rol|title }}</span>
+                {% if not forloop.last %}<span class="roles-sep">—</span>{% endif %}
+            {% endfor %}
+        </p>
+        <p class="mb-0" style="opacity:0.8; font-size:0.85rem;">Resumen de tu actividad — {% now "d/m/Y" %}</p>
     </div>
     <div class="icono"><i class="fas fa-leaf"></i></div>
 </div>
 
-<!-- Tarjetas de estadísticas -->
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="tarjeta-stat">
-            <div class="icono-stat azul"><i class="fas fa-chalkboard-teacher"></i></div>
-            <div>
-                <div class="numero">{{ instructores.count|default:"0" }}</div>
-                <div class="etiqueta">Instructores</div>
-            </div>
+<!-- STATS para Instructor -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon azul"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div>
+            <div class="stat-numero">{{ instructores.count|default:"0" }}</div>
+            <div class="stat-etiqueta">Instructores</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="tarjeta-stat">
-            <div class="icono-stat verde"><i class="fas fa-calendar-check"></i></div>
-            <div>
-                <div class="numero">{{ mi_programacion|length|default:"0" }}</div>
-                <div class="etiqueta">Programaciones</div>
-            </div>
+    <div class="stat-card">
+        <div class="stat-icon verde"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <div class="stat-numero">{{ mi_programacion|length|default:"0" }}</div>
+            <div class="stat-etiqueta">Programaciones</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="tarjeta-stat">
-            <div class="icono-stat naranja"><i class="fas fa-folder-open"></i></div>
-            <div>
-                <div class="numero">0</div>
-                <div class="etiqueta">Fichas</div>
-            </div>
+    <div class="stat-card">
+        <div class="stat-icon naranja"><i class="fas fa-folder-open"></i></div>
+        <div>
+            <div class="stat-numero">{{ total_fichas|default:"0" }}</div>
+            <div class="stat-etiqueta">Fichas</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="tarjeta-stat">
-            <div class="icono-stat morado"><i class="fas fa-clock"></i></div>
-            <div>
-                <div class="numero">0</div>
-                <div class="etiqueta">Horas</div>
-            </div>
+    <div class="stat-card">
+        <div class="stat-icon morado"><i class="fas fa-clock"></i></div>
+        <div>
+            <div class="stat-numero">{{ total_horas_programacion|default:0 }}</div>
+            <div class="stat-etiqueta">Horas Prog.</div>
         </div>
     </div>
 </div>
 
-<!-- Contenido específico según el rol ACTIVO -->
-{% if user.rol.nombre_rol == 'coordinador' %}
-<div class="tabla-contenedor">
-    <div class="tabla-encabezado">
-        <i class="fas fa-users me-2"></i> Mis Dinamizadores
-    </div>
-    <table class="table table-hover mb-0">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Email</th>
-                <th>Instructores a cargo</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for dinam in dinamizadores %}
-            <tr>
-                <td><strong>{{ dinam.nombre }}</strong></td>
-                <td>{{ dinam.email }}</td>
-                <td>
-                    <span class="badge" style="background:var(--verde-suave);color:var(--verde-oscuro);font-weight:600;">
-                        {{ dinam.instructores_a_cargo.count }}
-                    </span>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3" class="text-center text-muted py-4">No hay dinamizadores registrados.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+<!-- LAYOUT PRINCIPAL 2 COLUMNAS -->
+<div class="dashboard-main">
 
-{% elif user.rol.nombre_rol == 'dinamizador' %}
-<div class="tabla-contenedor">
-    <div class="tabla-encabezado">
-        <i class="fas fa-chalkboard-teacher me-2"></i> Mis Instructores
-    </div>
-    <table class="table table-hover mb-0">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Email</th>
-                <th>Programaciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for instructor in instructores %}
-            <tr>
-                <td><strong>{{ instructor.nombre }}</strong></td>
-                <td>{{ instructor.email }}</td>
-                <td>
-                    <span class="badge" style="background:var(--verde-suave);color:var(--verde-oscuro);">
-                        {{ instructor.programaciones.count }}
-                    </span>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3" class="text-center text-muted py-4">No tienes instructores asignados.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="columna-izq">
 
-{% elif user.rol.nombre_rol == 'instructor' %}
-<div class="tabla-contenedor">
-    <div class="tabla-encabezado">
-        <i class="fas fa-calendar-alt me-2"></i> Mi Programación
-    </div>
-    <table class="table table-hover mb-0">
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Ficha</th>
-                <th>Resultado</th>
-                <th>Ambiente</th>
-                <th>Horas</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for prog in mi_programacion %}
-            <tr>
-                <td>{{ prog.fecha_inicio_semana|date:"d/m/Y" }}</td>
-                <td>Ficha {{ prog.ficha.id_ficha }}</td>
-                <td>{{ prog.resultado.codigo_resultado }}</td>
-                <td>{{ prog.ambiente.nombre_ambiente }}</td>
-                <td>{{ prog.horas_programadas }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5" class="text-center text-muted py-4">No tienes programaciones asignadas.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-
-<!-- Tarjeta de Mi Dinamizador para instructores -->
-<div class="row mt-4">
-    <div class="col-md-6">
-        <div class="tarjeta-stat">
-            <div class="icono-stat verde"><i class="fas fa-user-tie"></i></div>
-            <div>
-                <div class="etiqueta">Mi Dinamizador</div>
-                <div class="numero" style="font-size: 1.2rem;">{{ mi_dinamizador.nombre|default:"No asignado" }}</div>
-                {% if mi_dinamizador %}
-                <small>{{ mi_dinamizador.email }}</small>
+        <!-- PROGRESO ANUAL -->
+        <div class="panel progreso-anual-wrap">
+            <div class="panel-header azul">
+                <span class="panel-title">
+                    <i class="fas fa-chart-line"></i>
+                    Progreso Anual {{ año_actual }} — {{ tipo_vinculacion|upper }}
+                </span>
+                <span class="badge bg-white text-dark" style="font-size:0.78rem;">
+                    {{ horas_acumuladas_anio|default:0 }} / 1680 h
+                </span>
+            </div>
+            <div class="panel-body">
+                <div class="progress-track">
+                    <div class="progress-fill anual" style="width: {{ porcentaje_anio|default:0 }}%;">
+                        {{ horas_acumuladas_anio|default:0 }} h ({{ porcentaje_anio|default:0 }}%)
+                    </div>
+                </div>
+                <div class="meta-chip alert alert-info py-2 mb-0 mt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted d-block">Meta anual</small>
+                            <strong>1680 h</strong>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted d-block">Acumuladas</small>
+                            <strong>{{ horas_acumuladas_anio|default:0 }} h</strong>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted d-block">Faltan</small>
+                            <strong>{{ horas_restantes_minima_anio|default:0 }} h</strong>
+                        </div>
+                    </div>
+                </div>
+                {% if horas_acumuladas_anio < meta_anual_minima %}
+                <div class="alerta-progreso warn">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Llevas <strong>{{ horas_acumuladas_anio|default:0 }} h</strong> acumuladas. Te faltan <strong>{{ horas_restantes_minima_anio|default:0 }} h</strong> para la meta anual.</span>
+                </div>
+                {% else %}
+                <div class="alerta-progreso star">
+                    <i class="fas fa-star"></i>
+                    <span><strong>¡Meta anual de 1680 h alcanzada!</strong></span>
+                </div>
                 {% endif %}
             </div>
         </div>
+
+        <!-- SELECTOR DE MESES -->
+        <div class="panel mes-selector-wrap">
+            <div class="panel-header">
+                <span class="panel-title"><i class="fas fa-calendar-alt"></i> Seleccionar mes</span>
+                <div class="mes-nav">
+                    <a href="?mes={{ mes_anterior_numero }}&año={{ mes_anterior_año }}" title="Mes anterior">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <span>{{ mes_nombre }} {{ año_actual }}</span>
+                    <a href="?mes={{ mes_siguiente_numero }}&año={{ mes_siguiente_año }}" title="Mes siguiente">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="panel-body" style="padding:14px;">
+                <div class="meses-grid">
+                    {% for mes in meses_del_año %}
+                    <a href="?mes={{ mes.numero }}&año={{ mes.año }}" class="mes-btn {% if mes.activo %}activo{% endif %}">
+                        {{ mes.nombre_corto }}
+                        <span class="mes-horas">{{ mes.horas }}h</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROL HORAS MENSUAL -->
+        <div class="panel">
+            <div class="panel-header verde">
+                <span class="panel-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Control de Horas — {{ mes_nombre }} {{ año_actual }}
+                </span>
+                <span class="badge bg-white text-dark" style="font-size:0.78rem;">
+                    {{ horas_totales|default:0 }} / {{ meta_mensual_maxima|default:180 }} h
+                </span>
+            </div>
+            <div class="panel-body">
+                <div class="progress-track">
+                    <div class="progress-fill {% if estado_progreso == 'debajo_minima' %}mensual-mal{% else %}mensual-ok{% endif %}"
+                         style="width: {% widthratio horas_totales meta_mensual_maxima 100 %}%;">
+                        {{ horas_totales|default:0 }} / {{ meta_mensual_maxima|default:180 }} h
+                    </div>
+                </div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Meta {{ tipo_vinculacion|default:"Contrato" }}: {{ meta_mensual_minima|default:160 }}–{{ meta_mensual_maxima|default:180 }} h mensuales
+                </small>
+
+                <div class="desglose-trio">
+                    <div class="desglose-item">
+                        <div class="d-label">Programación</div>
+                        <div class="d-value prog">{{ horas_programacion|default:0 }}h</div>
+                    </div>
+                    <div class="desglose-item">
+                        <div class="d-label">Actividad adicional</div>
+                        <div class="d-value rad">{{ horas_radicados|default:0 }}h</div>
+                    </div>
+                    <div class="desglose-item">
+                        <div class="d-label">Total mes</div>
+                        <div class="d-value total">{{ horas_totales|default:0 }}h</div>
+                    </div>
+                </div>
+
+                {% if estado_progreso == 'debajo_minima' %}
+                <div class="alerta-progreso warn mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Faltan <strong>{{ horas_faltantes_minima|default:0 }} h</strong> para la meta mensual mínima.</span>
+                </div>
+                {% elif estado_progreso == 'minima_cumplida' %}
+                <div class="alerta-progreso ok mt-3">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Meta mensual cumplida. Tienes <strong>{{ horas_disponibles_maxima|default:0 }} h</strong> disponibles hasta la máxima.</span>
+                </div>
+                {% else %}
+                <div class="alerta-progreso star mt-3">
+                    <i class="fas fa-star"></i>
+                    <span><strong>¡Meta mensual máxima alcanzada!</strong></span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ACTA DE ACTIVIDADES -->
+        <div class="panel" id="informe-actividades">
+            <div class="panel-header verde">
+                <div>
+                    <div class="panel-title"><i class="fas fa-file-alt"></i> ACTA DE ACTIVIDADES DESARROLLADAS</div>
+                    <div class="acta-header-inst">{{ user.nombre }} | C.C. {{ user.numero_documento }}</div>
+                </div>
+                <div class="acta-actions">
+                    <button class="btn btn-light btn-sm" id="btn-copiar-acta">
+                        <i class="fas fa-copy me-1"></i>Copiar acta
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="text-center mb-3">
+                    <strong style="font-size:0.85rem;">SERVICIO NACIONAL DE APRENDIZAJE</strong>
+                    <div style="font-size:0.78rem; color:#616161;">CENTRO AGROPECUARIO</div>
+                    <hr style="margin:10px 0;">
+                </div>
+                <p style="font-size:0.83rem; color:#424242;" class="mb-3">
+                    Desarrollé las actividades de formación profesional integral en los programas de formación Titulada o Complementaria
+                    de acuerdo con la programación asignada en la siguiente ficha de caracterización:
+                </p>
+
+                {% for actividad in actividades_por_ficha %}
+                <div class="ficha-acta-card">
+                    <div class="ficha-acta-head">
+                        <span class="ficha-code">
+                            <i class="fas fa-folder me-1"></i>
+                            Ficha No. {{ actividad.ficha.codigo_ficha|default:actividad.ficha.id_ficha }}
+                        </span>
+                        <span class="badge bg-success">{{ actividad.total_horas }} h</span>
+                    </div>
+                    <div class="ficha-acta-body">
+                        <div class="ficha-meta-row">
+                            <div class="ficha-meta-item">
+                                <div class="fm-label">Programa</div>
+                                <div class="fm-val">{{ actividad.programa.nombre_programa }}</div>
+                            </div>
+                            <div class="ficha-meta-item">
+                                <div class="fm-label">Inicio</div>
+                                <div class="fm-val">{{ actividad.fecha_inicio|date:"d/m/Y" }}</div>
+                            </div>
+                            <div class="ficha-meta-item">
+                                <div class="fm-label">Fin</div>
+                                <div class="fm-val">{{ actividad.fecha_fin|date:"d/m/Y"|default:"En curso" }}</div>
+                            </div>
+                        </div>
+
+                        {% for competencia in actividad.competencias.values %}
+                        <div class="competencia-block">
+                            <div class="comp-titulo">
+                                <i class="fas fa-layer-group me-1"></i>
+                                {{ competencia.codigo }} — {{ competencia.nombre }}
+                            </div>
+                            <ul class="comp-resultados">
+                                {% for resultado in competencia.resultados.values %}
+                                <li>{{ resultado.nombre }}</li>
+                                {% endfor %}
+                            </ul>
+                            <span class="comp-horas-badge"><i class="fas fa-clock me-1"></i>{{ competencia.horas }} h ejecutadas</span>
+                        </div>
+                        {% endfor %}
+
+                        <div class="ficha-total-horas">
+                            <i class="fas fa-sigma me-1"></i> Total ficha {{ actividad.ficha.codigo_ficha|default:actividad.ficha.id_ficha }}: {{ actividad.total_horas }} horas
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-3">No hay actividades de formación registradas</p>
+                {% endfor %}
+
+                <p class="fw-bold mt-2 mb-3" style="font-size:0.85rem;">
+                    Total horas ejecutadas (formación): {{ total_horas_formacion|default:0 }} horas
+                </p>
+
+                {% if radicados_aprobados %}
+                <h6 class="mt-3 mb-2" style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--azul-sena);">
+                    <i class="fas fa-paperclip me-1"></i> Actividades Adicionales (Radicados)
+                </h6>
+                {% for rad in radicados_aprobados %}
+                <div class="radicado-card">
+                    <div class="rad-nombre">{{ rad.nombre_radicado }}</div>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:0.78rem; color:#546e7a;">
+                        <span><i class="fas fa-folder me-1"></i>{% if rad.ficha %}{{ rad.ficha.codigo_ficha|default:rad.ficha.id_ficha }}{% else %}No aplica{% endif %}</span>
+                        <span><i class="fas fa-calendar me-1"></i>{{ rad.fecha_inicio|date:"d/m/Y" }} — {{ rad.fecha_fin|date:"d/m/Y" }}</span>
+                        <span><i class="fas fa-clock me-1"></i>{{ rad.total_horas }} h</span>
+                    </div>
+                </div>
+                {% endfor %}
+                <p class="fw-bold mt-2 mb-3" style="font-size:0.85rem;">
+                    Total actividades adicionales: {{ total_horas_radicados|default:0 }} horas
+                </p>
+                {% else %}
+                <p class="text-muted" style="font-size:0.83rem;">No hay actividades adicionales registradas</p>
+                {% endif %}
+
+                <div class="resumen-total-box">
+                    <div class="resumen-total-row">
+                        <span class="rtl">Total horas Formación</span>
+                        <span class="rtv" style="color:var(--verde-sena);">{{ total_horas_formacion|default:0 }} h</span>
+                    </div>
+                    <div class="resumen-total-row">
+                        <span class="rtl">Total Actividades Adicionales</span>
+                        <span class="rtv" style="color:var(--azul-sena);">{{ total_horas_radicados|default:0 }} h</span>
+                    </div>
+                    <div class="resumen-total-row">
+                        <span class="rtl fw-bold">TOTAL HORAS EJECUTADAS</span>
+                        <span class="rtv">{{ total_horas_general|default:0 }} h</span>
+                    </div>
+                </div>
+
+                <div class="resumen-anual-acta">
+                    <strong><i class="fas fa-chart-line me-1"></i> Resumen Anual {{ año_actual }}</strong>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; font-size:0.78rem;">
+                        <div>
+                            <div style="opacity:0.7;">Meta anual</div>
+                            <strong>1680 h</strong>
+                        </div>
+                        <div>
+                            <div style="opacity:0.7;">Acumuladas</div>
+                            <strong>{{ horas_acumuladas_anio|default:0 }} h ({{ porcentaje_anio|default:0 }}%)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acta-footer">
+                    <i class="fas fa-calendar-alt me-1"></i>
+                    Generado el {% now "d/m/Y" %} a las {% now "H:i" %} | Sistema de Gestión Agropecuario SENA
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /columna-izq -->
+
+    <!-- SIDEBAR DERECHA (solo para instructor) -->
+    <div class="sidebar">
+        <div class="panel">
+            <div class="panel-header verde">
+                <span class="panel-title"><i class="fas fa-calendar-year"></i> Resumen Anual {{ año_actual }}</span>
+            </div>
+            <div class="anual-big">
+                <div class="num">{{ horas_acumuladas_anio|default:0 }}</div>
+                <div class="sub">horas acumuladas en el año</div>
+            </div>
+            <div class="anual-split">
+                <div class="anual-split-item">
+                    <div class="as-num" style="color:var(--verde-sena);">{{ horas_programacion_anio|default:0 }}</div>
+                    <div class="as-label">Programación</div>
+                </div>
+                <div class="anual-split-item">
+                    <div class="as-num" style="color:var(--azul-sena);">{{ horas_radicados_anio|default:0 }}</div>
+                    <div class="as-label">Radicados</div>
+                </div>
+            </div>
+            <div style="padding:14px 16px; border-top:1px solid var(--gris-borde);">
+                <div style="font-size:0.72rem; color:#9e9e9e; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">Avance hacia meta anual (1680 h)</div>
+                <div class="progress-track" style="height:10px;">
+                    <div class="progress-fill anual" style="width:{{ porcentaje_anio|default:0 }}%; font-size:0;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:0.72rem; color:#9e9e9e;">
+                    <span>0</span>
+                    <span style="color:var(--morado); font-weight:700;">{{ porcentaje_anio|default:0 }}%</span>
+                    <span>1680 h</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header verde">
+                <span class="panel-title"><i class="fas fa-user-tie"></i> Mi Dinamizador</span>
+            </div>
+            {% if mi_dinamizador %}
+            <div class="dinamizador-info">
+                <div class="dina-row">
+                    <i class="fas fa-user"></i>
+                    <div>
+                        <span class="dina-label">Nombre</span>
+                        <span class="dina-val">{{ mi_dinamizador.nombre }}</span>
+                    </div>
+                </div>
+                <div class="dina-row">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <span class="dina-label">Email</span>
+                        <span class="dina-val" style="font-size:0.78rem;">{{ mi_dinamizador.email }}</span>
+                    </div>
+                </div>
+                <div class="dina-row">
+                    <i class="fas fa-phone"></i>
+                    <div>
+                        <span class="dina-label">Teléfono</span>
+                        <span class="dina-val">{{ mi_dinamizador.telefono|default:"No registrado" }}</span>
+                    </div>
+                </div>
+                <div class="dina-row">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <span class="dina-label">Equipo</span>
+                        <span class="dina-val">{{ mi_dinamizador.equipo.nombre_equipo|default:"No asignado" }}</span>
+                    </div>
+                </div>
+                <div class="dina-row">
+                    <i class="fas fa-user-shield"></i>
+                    <div>
+                        <span class="dina-label">Coordinador</span>
+                        <span class="dina-val">{{ mi_dinamizador.coordinador.nombre|default:"No asignado" }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="panel-body">
+                <p class="text-muted mb-0 text-center" style="font-size:0.85rem;">No tienes dinamizador asignado</p>
+            </div>
+            {% endif %}
+        </div>
+    </div><!-- /sidebar -->
+
+</div><!-- /dashboard-main -->
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+
+<!-- =========================================== -->
+<!-- VISTA PARA DINAMIZADOR -->
+<!-- =========================================== -->
+{% elif user.rol.nombre_rol == 'dinamizador' %}
+
+<div class="bienvenida-banner">
+    <div>
+        <h4><i class="fas fa-users me-2"></i>Panel de Dinamizador</h4>
+        <p class="roles-badge-fila mt-1 mb-1">
+            {% for rol in roles_flat %}
+                <span class="roles-badge">{{ rol|title }}</span>
+                {% if not forloop.last %}<span class="roles-sep">—</span>{% endif %}
+            {% endfor %}
+        </p>
+        <p class="mb-0" style="opacity:0.8; font-size:0.85rem;">Resumen de tus instructores — {% now "d/m/Y" %}</p>
+    </div>
+    <div class="icono"><i class="fas fa-chalkboard-user"></i></div>
+</div>
+
+<!-- STATS para Dinamizador -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon azul"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div>
+            <div class="stat-numero">{{ instructores.count|default:"0" }}</div>
+            <div class="stat-etiqueta">Instructores</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon verde"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <div class="stat-numero">{{ programaciones_count|default:"0" }}</div>
+            <div class="stat-etiqueta">Programaciones</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon naranja"><i class="fas fa-folder-open"></i></div>
+        <div>
+            <div class="stat-numero">{{ fichas_count|default:"0" }}</div>
+            <div class="stat-etiqueta">Fichas</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon morado"><i class="fas fa-clock"></i></div>
+        <div>
+            <div class="stat-numero">{{ horas_totales_instructores|default:0 }}</div>
+            <div class="stat-etiqueta">Horas Totales</div>
+        </div>
     </div>
 </div>
+
+<!-- Tabla de instructores -->
+<div class="panel">
+    <div class="panel-header verde">
+        <span class="panel-title"><i class="fas fa-users me-2"></i>Mis Instructores</span>
+    </div>
+    <div class="panel-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Instructor</th>
+                        <th>Equipo</th>
+                        <th>Horas Mes</th>
+                        <th>Programación</th>
+                        <th>Radicados</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for instructor in instructores %}
+                    <tr>
+                        <td>
+                            <strong>{{ instructor.nombre }}</strong><br>
+                            <small class="text-muted">{{ instructor.email }}</small>
+                        </td>
+                        <td>{{ instructor.equipo.nombre_equipo|default:"Sin equipo" }}</td>
+                        <td><span class="badge bg-success">{{ instructor.horas_mes|default:0 }} h</span></td>
+                        <td>{{ instructor.horas_programacion|default:0 }} h</td>
+                        <td>{{ instructor.horas_radicados|default:0 }} h</td>
+                        <td>
+                            <a href="{% url 'listar_programaciones' %}?instructor={{ instructor.id_usuario }}" class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-info-circle me-1"></i> No tienes instructores asignados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 {% endif %}
 
 {% endblock %}

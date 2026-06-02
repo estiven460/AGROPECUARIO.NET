@@ -1,0 +1,1239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Crear Ficha{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --verde-oscuro: #1b5e20;
+        --verde-medio: #2e7d32;
+        --verde-claro: #4caf50;
+        --verde-suave: #e8f5e9;
+        --texto-oscuro: #2d3436;
+        --borde: #e0e0e0;
+        --sombra: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --sombra-hover: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .form-ficha {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borde);
+        transition: all 0.3s ease;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    .form-ficha:hover {
+        box-shadow: var(--sombra-hover);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--verde-oscuro);
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-label i {
+        color: var(--verde-medio);
+        font-size: 0.9rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 1px solid var(--borde);
+        padding: 10px 14px;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--verde-medio);
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        outline: none;
+    }
+
+    .form-control:hover, .form-select:hover {
+        border-color: var(--verde-claro);
+    }
+
+    .btn-guardar {
+        background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-oscuro) 100%);
+        color: white;
+        padding: 12px 32px;
+        border-radius: 10px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+    .btn-guardar:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-guardar:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(46, 125, 50, 0.3);
+        background: linear-gradient(135deg, var(--verde-oscuro) 0%, #1b5e20 100%);
+    }
+
+    .btn-cancelar {
+        background: #f8f9fa;
+        color: #6c757d;
+        padding: 12px 32px;
+        border-radius: 10px;
+        font-weight: 600;
+        border: 1px solid var(--borde);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-cancelar:hover {
+        background: #e9ecef;
+        color: #495057;
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+
+    .info-card {
+        background: linear-gradient(135deg, var(--verde-suave) 0%, #d4edda 100%);
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 28px;
+        border-left: 5px solid var(--verde-medio);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .info-card i {
+        color: var(--verde-medio);
+        font-size: 1.3rem;
+    }
+
+    .info-card strong {
+        color: var(--verde-oscuro);
+    }
+
+    .seccion-titulo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+        margin: 24px 0 18px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--verde-medio);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .seccion-titulo i {
+        color: var(--verde-medio);
+        font-size: 1.1rem;
+    }
+
+    .required-field::after {
+        content: '*';
+        color: #dc3545;
+        margin-left: 4px;
+    }
+
+    .row {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+
+    .col-md-3, .col-md-4, .col-md-6, .col-md-12 {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .field-hint {
+        font-size: 0.7rem;
+        color: #6c757d;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .field-hint i {
+        font-size: 0.65rem;
+    }
+
+    .input-group-select {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .input-group-select .searchable-select {
+        flex: 1;
+    }
+
+    .btn-agregar {
+        background: var(--verde-medio);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 0 15px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .btn-agregar:hover {
+        background: var(--verde-oscuro);
+        transform: scale(1.02);
+    }
+
+    .modal-crear-ambiente .modal-content {
+        border-radius: 16px;
+        border: none;
+    }
+
+    .modal-crear-ambiente .modal-header {
+        background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-oscuro) 100%);
+        color: white;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .modal-crear-ambiente .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    @media (max-width: 768px) {
+        .form-ficha { padding: 20px; }
+        .btn-guardar, .btn-cancelar { width: 100%; justify-content: center; }
+        .d-flex.gap-3 { flex-direction: column; gap: 10px !important; }
+        .info-card { flex-direction: column; text-align: center; }
+        .input-group-select { flex-direction: column; }
+        .btn-agregar { justify-content: center; width: 100%; }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spinner-border-sm {
+        width: 1rem;
+        height: 1rem;
+        border-width: 0.15em;
+    }
+
+    /* =========================================== */
+    /* SEARCHABLE SELECT                           */
+    /* =========================================== */
+    .searchable-select {
+        position: relative;
+        width: 100%;
+        font-size: 0.95rem;
+    }
+
+    .ss-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-height: 44px;
+        user-select: none;
+    }
+
+    .ss-trigger:hover {
+        border-color: var(--verde-medio);
+    }
+
+    .searchable-select.open .ss-trigger {
+        border-color: var(--verde-medio);
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .ss-placeholder {
+        color: #6c757d;
+        font-size: 0.92rem;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ss-placeholder.selected-value {
+        color: var(--texto-oscuro);
+        font-weight: 500;
+    }
+
+    .ss-arrow {
+        color: var(--verde-medio);
+        font-size: 0.75rem;
+        flex-shrink: 0;
+        margin-left: 8px;
+        transition: transform 0.2s;
+    }
+
+    .searchable-select.open .ss-arrow {
+        transform: rotate(180deg);
+    }
+
+    .ss-dropdown {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        background: #fff;
+        border: 1px solid var(--verde-medio);
+        border-top: none;
+        border-bottom-left-radius: 10px;
+        border-bottom-right-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+    }
+
+    .searchable-select.open .ss-dropdown {
+        display: block;
+    }
+
+    .ss-search-wrap {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--borde);
+        background: var(--verde-suave);
+        gap: 8px;
+    }
+
+    .ss-search-icon {
+        color: var(--verde-medio);
+        font-size: 0.85rem;
+    }
+
+    .ss-search {
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 0.88rem;
+        padding: 6px 0;
+    }
+
+    .ss-search::placeholder {
+        color: #9ab8a6;
+    }
+
+    .ss-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px 0;
+        max-height: 240px;
+        overflow-y: auto;
+    }
+
+    .ss-list li {
+        padding: 10px 15px;
+        cursor: pointer;
+        font-size: 0.88rem;
+        color: var(--texto-oscuro);
+        transition: all 0.12s;
+        border-left: 3px solid transparent;
+    }
+
+    .ss-list li:hover {
+        background: var(--verde-suave);
+        border-left-color: var(--verde-claro);
+    }
+
+    .ss-list li.selected {
+        background: #d4edda;
+        border-left-color: var(--verde-medio);
+        font-weight: 600;
+    }
+
+    .ss-empty {
+        padding: 12px 15px;
+        color: #9ab8a6;
+        font-size: 0.87rem;
+        text-align: center;
+    }
+
+    .ss-loading {
+        padding: 14px 15px;
+        color: var(--verde-medio);
+        font-size: 0.87rem;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .ss-horas-badge {
+        display: inline-block;
+        background: var(--verde-medio);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+        margin-left: 8px;
+    }
+
+    .ss-list::-webkit-scrollbar { width: 5px; }
+    .ss-list::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+    .ss-list::-webkit-scrollbar-thumb { background: var(--verde-claro); border-radius: 4px; }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .ss-spinner {
+        display: inline-block;
+        width: 0.9rem;
+        height: 0.9rem;
+        border: 2px solid #e9ecef;
+        border-top-color: var(--verde-medio);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        flex-shrink: 0;
+    }
+
+    .field-error {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1) !important;
+    }
+
+    .error-msg {
+        font-size: 0.78rem;
+        color: #dc3545;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Bloqueado visualmente */
+    .field-disabled {
+        background-color: #e9ecef !important;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    .disabled-overlay {
+        position: relative;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="info-card">
+    <i class="fas fa-folder-open fa-2x"></i>
+    <div>
+        <strong>📋 Creación de Nueva Ficha</strong>
+        <br>
+        <small>Complete todos los campos para registrar una nueva ficha de formación. Los campos marcados con <span class="text-danger">*</span> son obligatorios.</small>
+    </div>
+</div>
+
+<div class="form-ficha">
+    <h4 class="mb-4">
+        <i class="fas fa-plus-circle me-2" style="color: var(--verde-medio);"></i>
+        Registrar Nueva Ficha
+    </h4>
+
+    <form method="post" id="form-ficha" novalidate>
+        {% csrf_token %}
+
+        <!-- =========================================== -->
+        <!-- DATOS DE LA FICHA - ORDEN OPTIMIZADO       -->
+        <!-- =========================================== -->
+        <div class="seccion-titulo">
+            <i class="fas fa-file-alt"></i>
+            Datos de la Ficha
+        </div>
+
+        <!-- FILA 1: Código de Ficha | Programa de Formación -->
+        <div class="row">
+            <!-- Columna Izquierda: CÓDIGO DE FICHA (PRIMERO) -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label required-field">
+                        <i class="fas fa-hashtag"></i>Código de Ficha
+                    </label>
+                    <input type="text" name="codigo_ficha" id="codigo_ficha" class="form-control"
+                           placeholder="Ej: 3071104"
+                           pattern="[0-9]+"
+                           title="Solo números"
+                           required>
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Código único de la ficha (solo números)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: PROGRAMA DE FORMACIÓN -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label required-field">
+                        <i class="fas fa-graduation-cap"></i>Programa de Formación
+                    </label>
+                    <input type="hidden" name="programa_formacion" id="programa-select-hidden">
+                    <div class="searchable-select" id="ss-programa">
+                        <div class="ss-trigger" id="ss-programa-trigger">
+                            <span class="ss-placeholder">-- Buscar y seleccionar un programa --</span>
+                            <i class="fas fa-chevron-down ss-arrow"></i>
+                        </div>
+                        <div class="ss-dropdown" id="ss-programa-dropdown">
+                            <div class="ss-search-wrap">
+                                <i class="fas fa-search ss-search-icon"></i>
+                                <input type="text" id="ss-programa-search" class="ss-search" placeholder="Buscar por código o nombre..." autocomplete="off">
+                            </div>
+                            <div id="ss-programa-body">
+                                <div class="ss-loading">
+                                    <span class="ss-spinner"></span> Cargando programas...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="programa-error" class="error-msg" style="display:none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Debe seleccionar un programa de formación</span>
+                    </div>
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Busque por código o nombre del programa
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA 2: Horario de la Ficha | Fecha de Inicio -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-clock"></i>Horario de la Ficha
+                    </label>
+                    <select name="horario" class="form-select">
+                        <option value="">-- Seleccione un horario --</option>
+                        {% for horario in horarios %}
+                        <option value="{{ horario.id_horario }}"
+                                data-hora-inicio="{{ horario.hora_inicio|time:'H:i' }}"
+                                data-hora-fin="{{ horario.hora_fin|time:'H:i' }}">
+                            {{ horario.jornada }}
+                            ({{ horario.hora_inicio|time:'H:i' }} - {{ horario.hora_fin|time:'H:i' }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Define la jornada y horario de la ficha
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label required-field">
+                        <i class="fas fa-calendar-alt"></i>Fecha de Inicio
+                    </label>
+                    <input type="date" name="fecha_inicio" id="fecha_inicio" class="form-control" required>
+                    <div id="fecha-inicio-error" class="error-msg" style="display:none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Debe seleccionar una fecha de inicio</span>
+                    </div>
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Fecha en que inicia la formación
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA 3: Fecha de Finalización | Lugar / Dirección -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-calendar-check"></i>Fecha de Finalización
+                    </label>
+                    <input type="date" name="fecha_fin" id="fecha_fin" class="form-control">
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Opcional — debe ser mayor o igual a la fecha de inicio
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-building"></i>Lugar / Dirección
+                    </label>
+                    <input type="text" name="lugar" class="form-control"
+                           placeholder="Ej: Auditorio Principal, Bloque 3, Salón 101">
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Lugar específico donde se dictará la formación
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================== -->
+        <!-- UBICACIÓN                                  -->
+        <!-- =========================================== -->
+        <div class="seccion-titulo">
+            <i class="fas fa-map-marker-alt"></i>
+            Ubicación
+        </div>
+
+        <!-- FILA 4: Municipio | Ambiente / Aula -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-city"></i>Municipio
+                    </label>
+                    <input type="hidden" name="municipio" id="municipio-select-hidden">
+                    <div class="searchable-select" id="ss-municipio">
+                        <div class="ss-trigger" id="ss-municipio-trigger">
+                            <span class="ss-placeholder">-- Buscar y seleccionar un municipio --</span>
+                            <i class="fas fa-chevron-down ss-arrow"></i>
+                        </div>
+                        <div class="ss-dropdown" id="ss-municipio-dropdown">
+                            <div class="ss-search-wrap">
+                                <i class="fas fa-search ss-search-icon"></i>
+                                <input type="text" id="ss-municipio-search" class="ss-search" placeholder="Buscar municipio..." autocomplete="off">
+                            </div>
+                            <ul class="ss-list" id="ss-municipio-list"></ul>
+                            <p class="ss-empty" id="ss-municipio-empty" style="display:none;">No se encontraron municipios</p>
+                        </div>
+                    </div>
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Municipio donde se desarrolla la formación
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-laptop"></i>Ambiente / Aula
+                    </label>
+                    <div class="input-group-select">
+                        <div class="searchable-select" id="ss-ambiente">
+                            <div class="ss-trigger" id="ss-ambiente-trigger">
+                                <span class="ss-placeholder">-- Buscar y seleccionar un ambiente --</span>
+                                <i class="fas fa-chevron-down ss-arrow"></i>
+                            </div>
+                            <div class="ss-dropdown" id="ss-ambiente-dropdown">
+                                <div class="ss-search-wrap">
+                                    <i class="fas fa-search ss-search-icon"></i>
+                                    <input type="text" id="ss-ambiente-search" class="ss-search" placeholder="Buscar ambiente..." autocomplete="off">
+                                </div>
+                                <ul class="ss-list" id="ss-ambiente-list"></ul>
+                                <p class="ss-empty" id="ss-ambiente-empty" style="display:none;">No se encontraron ambientes</p>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-crear-ambiente" class="btn-agregar">
+                            <i class="fas fa-plus-circle"></i> Nuevo
+                        </button>
+                    </div>
+                    <input type="hidden" name="ambiente" id="ambiente-select-hidden">
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Ambiente donde se impartirá la formación
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================== -->
+        <!-- CONTACTO DEL VOCERO                        -->
+        <!-- =========================================== -->
+        <div class="seccion-titulo">
+            <i class="fas fa-address-card"></i>
+            Contacto del Vocero
+        </div>
+
+        <!-- FILA 5: Nombre del Vocero | Teléfono del Vocero -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i>Nombre del Vocero
+                    </label>
+                    <input type="text" name="nombre_vocero" class="form-control"
+                           placeholder="Nombre completo del representante de la ficha">
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Persona que representa a los aprendices
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-phone-alt"></i>Teléfono del Vocero
+                    </label>
+                    <input type="tel" name="telefono_vocero" class="form-control"
+                           placeholder="Ej: 3123456789">
+                    <div class="field-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Número de contacto del vocero
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================== -->
+        <!-- BOTONES                                     -->
+        <!-- =========================================== -->
+        <div class="d-flex gap-3 mt-4 pt-3">
+            <button type="submit" class="btn-guardar" id="btn-submit">
+                <i class="fas fa-save me-2"></i>Guardar Ficha
+            </button>
+            <a href="{% url 'listar_fichas' %}" class="btn-cancelar">
+                <i class="fas fa-times me-2"></i>Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Modal para crear nuevo ambiente -->
+<div class="modal fade modal-crear-ambiente" id="modalCrearAmbiente" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus-circle me-2"></i>Crear Nuevo Ambiente
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label required-field">Nombre del Ambiente</label>
+                    <input type="text" id="nuevo-ambiente-nombre" class="form-control"
+                           placeholder="Ej: Laboratorio de Sistemas, Aula 101">
+                    <div class="field-hint mt-2">
+                        <i class="fas fa-info-circle"></i>
+                        Ingrese el nombre del nuevo ambiente
+                    </div>
+                </div>
+                <div id="ambiente-error" class="alert alert-danger" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <button type="button" id="confirmar-crear-ambiente" class="btn-guardar">
+                    <i class="fas fa-save me-1"></i>Crear Ambiente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ===========================================
+    // SEARCHABLE SELECT — Programa de Formación
+    // ===========================================
+    const ssContainer  = document.getElementById('ss-programa');
+    const ssTrigger    = document.getElementById('ss-programa-trigger');
+    const ssLabel      = ssTrigger.querySelector('.ss-placeholder');
+    const ssSearch     = document.getElementById('ss-programa-search');
+    const ssBody       = document.getElementById('ss-programa-body');
+    const hiddenInput  = document.getElementById('programa-select-hidden');
+    const programaError = document.getElementById('programa-error');
+
+    let allProgramas = [];
+    let ssLoaded = false;
+
+    function ssOpen() {
+        ssContainer.classList.add('open');
+        ssTrigger.setAttribute('aria-expanded', 'true');
+        if (!ssLoaded) loadProgramas();
+        setTimeout(() => ssSearch.focus(), 50);
+    }
+
+    function ssClose() {
+        ssContainer.classList.remove('open');
+        ssTrigger.setAttribute('aria-expanded', 'false');
+        ssSearch.value = '';
+        renderList(allProgramas);
+    }
+
+    function ssToggle() {
+        ssContainer.classList.contains('open') ? ssClose() : ssOpen();
+    }
+
+    function loadProgramas() {
+        ssLoaded = true;
+        ssBody.innerHTML = '<div class="ss-loading"><span class="ss-spinner"></span> Cargando programas...</div>';
+        fetch('/api/programas-formacion/', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => r.json())
+            .then(data => {
+                allProgramas = Array.isArray(data) ? data : (data.programas || []);
+                renderList(allProgramas);
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                ssBody.innerHTML = '<p class="ss-empty">Error al cargar. Reintentar</p>';
+                ssBody.querySelector('.ss-empty').addEventListener('click', () => { ssLoaded = false; loadProgramas(); });
+            });
+    }
+
+    function renderList(items) {
+        if (!items || items.length === 0) {
+            ssBody.innerHTML = '<p class="ss-empty">No se encontraron programas</p>';
+            return;
+        }
+        const ul = document.createElement('ul'); ul.className = 'ss-list';
+        const selectedVal = hiddenInput.value;
+        items.forEach(prog => {
+            const li = document.createElement('li');
+            const horas = prog.horas_lectivas ? `<span class="ss-horas-badge">${prog.horas_lectivas}h</span>` : '';
+            li.innerHTML = `<strong>${prog.codigo || ''}</strong> — ${prog.nombre}${horas}`;
+            if (String(prog.id) === String(selectedVal)) li.classList.add('selected');
+            li.addEventListener('click', () => selectPrograma(prog));
+            ul.appendChild(li);
+        });
+        ssBody.innerHTML = ''; ssBody.appendChild(ul);
+    }
+
+    function selectPrograma(prog) {
+        hiddenInput.value = prog.id;
+        ssLabel.textContent = `${prog.codigo ? prog.codigo + ' — ' : ''}${prog.nombre}`;
+        ssLabel.classList.add('selected-value');
+        programaError.style.display = 'none';
+        ssClose();
+    }
+
+    ssTrigger.addEventListener('click', ssToggle);
+    ssTrigger.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ssToggle(); } if (e.key === 'Escape') ssClose(); });
+    document.addEventListener('click', e => { if (!ssContainer.contains(e.target)) ssClose(); });
+    ssSearch.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        if (!q) { renderList(allProgramas); return; }
+        const filtered = allProgramas.filter(p => (p.nombre && p.nombre.toLowerCase().includes(q)) || (p.codigo && String(p.codigo).toLowerCase().includes(q)));
+        renderList(filtered);
+    });
+
+    // ===========================================
+    // SEARCHABLE SELECT — MUNICIPIO
+    // ===========================================
+    const municipioContainer = document.getElementById('ss-municipio');
+    const municipioTrigger = document.getElementById('ss-municipio-trigger');
+    const municipioPlaceholder = municipioTrigger.querySelector('.ss-placeholder');
+    const municipioList = document.getElementById('ss-municipio-list');
+    const municipioSearch = document.getElementById('ss-municipio-search');
+    const municipioHidden = document.getElementById('municipio-select-hidden');
+    let municipios = [];
+
+    function cargarMunicipios() {
+        municipioList.innerHTML = '<div class="ss-loading"><span class="ss-spinner"></span> Cargando municipios...</div>';
+        fetch('/api/municipios/', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    municipios = data.municipios.map(m => ({ value: m.id, label: m.nombre, zona: m.zona }));
+                    renderMunicipios(municipios);
+                } else {
+                    municipioList.innerHTML = '<p class="ss-empty">Error cargando municipios</p>';
+                }
+            })
+            .catch(err => { console.error('Error:', err); municipioList.innerHTML = '<p class="ss-empty">Error de conexión</p>'; });
+    }
+
+    function renderMunicipios(items) {
+        if (!items || items.length === 0) { municipioList.innerHTML = '<p class="ss-empty">No se encontraron municipios</p>'; return; }
+        const ul = document.createElement('ul'); ul.className = 'ss-list';
+        items.forEach(item => {
+            const li = document.createElement('li');
+            li.innerHTML = item.label + (item.zona ? `<span class="ss-horas-badge" style="background:#6c757d;">${item.zona}</span>` : '');
+            li.addEventListener('click', () => {
+                municipioHidden.value = item.value;
+                municipioPlaceholder.textContent = item.label;
+                municipioPlaceholder.classList.add('selected-value');
+                municipioContainer.classList.remove('open');
+            });
+            ul.appendChild(li);
+        });
+        municipioList.innerHTML = ''; municipioList.appendChild(ul);
+    }
+
+    municipioTrigger.addEventListener('click', (e) => { e.stopPropagation(); if (municipios.length === 0) cargarMunicipios(); municipioContainer.classList.toggle('open'); setTimeout(() => municipioSearch.focus(), 50); });
+    document.addEventListener('click', (e) => { if (!municipioContainer.contains(e.target)) municipioContainer.classList.remove('open'); });
+    municipioSearch.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        const filtered = q ? municipios.filter(m => m.label.toLowerCase().includes(q)) : municipios;
+        renderMunicipios(filtered);
+    });
+
+    // ===========================================
+    // SEARCHABLE SELECT — AMBIENTE
+    // ===========================================
+    const ambienteContainer = document.getElementById('ss-ambiente');
+    const ambienteTrigger = document.getElementById('ss-ambiente-trigger');
+    const ambientePlaceholder = ambienteTrigger.querySelector('.ss-placeholder');
+    const ambienteList = document.getElementById('ss-ambiente-list');
+    const ambienteSearch = document.getElementById('ss-ambiente-search');
+    const ambienteHidden = document.getElementById('ambiente-select-hidden');
+    let ambientes = [];
+
+    function cargarAmbientes() {
+        ambienteList.innerHTML = '<div class="ss-loading"><span class="ss-spinner"></span> Cargando ambientes...</div>';
+        fetch('/api/ambientes/', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    ambientes = data.ambientes.map(a => ({ value: a.id, label: a.nombre }));
+                    renderAmbientes(ambientes);
+                } else {
+                    ambienteList.innerHTML = '<p class="ss-empty">Error cargando ambientes</p>';
+                }
+            })
+            .catch(err => { console.error('Error:', err); ambienteList.innerHTML = '<p class="ss-empty">Error de conexión</p>'; });
+    }
+
+    function renderAmbientes(items) {
+        if (!items || items.length === 0) { ambienteList.innerHTML = '<p class="ss-empty">No se encontraron ambientes</p>'; return; }
+        const ul = document.createElement('ul'); ul.className = 'ss-list';
+        items.forEach(item => {
+            const li = document.createElement('li');
+            li.innerHTML = `<i class="fas fa-door-open me-2" style="color:#2e7d32;"></i>${item.label}`;
+            li.addEventListener('click', () => {
+                ambienteHidden.value = item.value;
+                ambientePlaceholder.textContent = item.label;
+                ambientePlaceholder.classList.add('selected-value');
+                ambienteContainer.classList.remove('open');
+            });
+            ul.appendChild(li);
+        });
+        ambienteList.innerHTML = ''; ambienteList.appendChild(ul);
+    }
+
+    ambienteTrigger.addEventListener('click', (e) => { e.stopPropagation(); if (ambientes.length === 0) cargarAmbientes(); ambienteContainer.classList.toggle('open'); setTimeout(() => ambienteSearch.focus(), 50); });
+    document.addEventListener('click', (e) => { if (!ambienteContainer.contains(e.target)) ambienteContainer.classList.remove('open'); });
+    ambienteSearch.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        const filtered = q ? ambientes.filter(a => a.label.toLowerCase().includes(q)) : ambientes;
+        renderAmbientes(filtered);
+    });
+
+    // ===========================================
+    // VALIDACIÓN DE CÓDIGO DE FICHA (EN TIEMPO REAL)
+    // ===========================================
+    const codigoFichaInput = document.getElementById('codigo_ficha');
+    const btnSubmit = document.getElementById('btn-submit');
+    
+    // Crear elemento para mensaje de error
+    const codigoFichaError = document.createElement('div');
+    codigoFichaError.className = 'error-msg';
+    codigoFichaError.style.marginTop = '8px';
+    codigoFichaError.style.display = 'none';
+    codigoFichaError.innerHTML = '<i class="fas fa-exclamation-circle"></i> <span></span>';
+    
+    if (codigoFichaInput) {
+        codigoFichaInput.parentNode.appendChild(codigoFichaError);
+        
+        function bloquearFormulario(mensaje) {
+            codigoFichaError.querySelector('span').textContent = mensaje;
+            codigoFichaError.style.display = 'flex';
+            codigoFichaInput.classList.add('field-error');
+            btnSubmit.disabled = true;
+            
+            // Deshabilitar todos los campos del formulario excepto el código
+            document.querySelectorAll('#form-ficha input:not(#codigo_ficha), #form-ficha select, #form-ficha .ss-trigger').forEach(campo => {
+                campo.disabled = true;
+                campo.style.pointerEvents = 'none';
+                campo.style.opacity = '0.6';
+                campo.style.backgroundColor = '#e9ecef';
+            });
+        }
+        
+        function habilitarFormulario() {
+            codigoFichaError.style.display = 'none';
+            codigoFichaInput.classList.remove('field-error');
+            btnSubmit.disabled = false;
+            
+            // Habilitar todos los campos
+            document.querySelectorAll('#form-ficha input, #form-ficha select, #form-ficha .ss-trigger').forEach(campo => {
+                campo.disabled = false;
+                campo.style.pointerEvents = 'auto';
+                campo.style.opacity = '1';
+                campo.style.backgroundColor = '';
+            });
+            
+            // Eliminar alerta de ficha existente
+            const existingAlert = document.querySelector('.alert-ficha-existente');
+            if (existingAlert) existingAlert.remove();
+        }
+        
+        function verificarCodigoFicha() {
+            const codigo = codigoFichaInput.value.trim();
+            
+            if (!codigo || codigo.length === 0) {
+                habilitarFormulario();
+                return;
+            }
+            
+            if (/^\d+$/.test(codigo)) {
+                fetch(`/api/verificar-ficha/${codigo}/`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.exists) {
+                            bloquearFormulario(`❌ La ficha con código ${codigo} ya existe. No se puede crear otra ficha con el mismo código.`);
+                            
+                            // Mostrar alerta adicional
+                            const infoCard = document.querySelector('.info-card');
+                            const existingAlert = document.querySelector('.alert-ficha-existente');
+                            if (!existingAlert) {
+                                const alerta = document.createElement('div');
+                                alerta.className = 'alert alert-danger alert-ficha-existente mt-3';
+                                alerta.innerHTML = `
+                                    <i class="fas fa-ban me-2"></i>
+                                    <strong>Ficha ya registrada</strong><br>
+                                    La ficha con código <strong>${codigo}</strong> ya existe en el sistema.
+                                    No puedes crear una ficha duplicada.
+                                `;
+                                infoCard.parentNode.insertBefore(alerta, infoCard.nextSibling);
+                            }
+                        } else {
+                            habilitarFormulario();
+                            
+                            // Mostrar mensaje de éxito temporal
+                            const successMsg = document.createElement('div');
+                            successMsg.className = 'alert alert-success mt-2';
+                            successMsg.style.fontSize = '0.8rem';
+                            successMsg.style.padding = '6px 12px';
+                            successMsg.innerHTML = `<i class="fas fa-check-circle me-1"></i>✓ Código disponible`;
+                            codigoFichaInput.parentNode.appendChild(successMsg);
+                            setTimeout(() => successMsg.remove(), 2000);
+                        }
+                    })
+                    .catch(err => console.error('Error verificando código:', err));
+            }
+        }
+        
+        codigoFichaInput.addEventListener('blur', verificarCodigoFicha);
+        codigoFichaInput.addEventListener('input', function() {
+            codigoFichaError.style.display = 'none';
+            codigoFichaInput.classList.remove('field-error');
+            btnSubmit.disabled = false;
+            
+            const existingAlert = document.querySelector('.alert-ficha-existente');
+            if (existingAlert) existingAlert.remove();
+            
+            if (!this.value.trim()) {
+                habilitarFormulario();
+            } else {
+                // Habilitar temporalmente mientras escribe
+                document.querySelectorAll('#form-ficha input:not(#codigo_ficha), #form-ficha select, #form-ficha .ss-trigger').forEach(campo => {
+                    campo.disabled = false;
+                    campo.style.pointerEvents = 'auto';
+                    campo.style.opacity = '1';
+                    campo.style.backgroundColor = '';
+                });
+            }
+        });
+    }
+
+    // ===========================================
+    // VALIDACIÓN DE FECHAS
+    // ===========================================
+    const fechaInicio = document.getElementById('fecha_inicio');
+    const fechaFin = document.getElementById('fecha_fin');
+
+    if (fechaInicio && fechaFin) {
+        const hoy = new Date().toISOString().split('T')[0];
+        fechaInicio.setAttribute('min', hoy);
+        fechaFin.addEventListener('change', function () {
+            if (fechaInicio.value && this.value && this.value < fechaInicio.value) {
+                alert('⚠️ La fecha de finalización debe ser mayor o igual a la fecha de inicio.');
+                this.value = '';
+            }
+        });
+        fechaInicio.addEventListener('change', function () {
+            if (fechaFin.value && this.value && fechaFin.value < this.value) {
+                alert('⚠️ La fecha de finalización debe ser mayor o igual a la fecha de inicio.');
+                fechaFin.value = '';
+            }
+            fechaFin.setAttribute('min', this.value || hoy);
+        });
+    }
+
+    // ===========================================
+    // VALIDACIÓN DEL FORMULARIO AL ENVIAR
+    // ===========================================
+    const form = document.getElementById('form-ficha');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            let valido = true;
+
+            // Validar código de ficha
+            if (!codigoFichaInput || !codigoFichaInput.value.trim()) {
+                valido = false;
+                if (codigoFichaInput) {
+                    codigoFichaInput.classList.add('field-error');
+                    const errorMsg = document.createElement('div');
+                    errorMsg.className = 'error-msg';
+                    errorMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i> <span>Debe ingresar un código de ficha</span>';
+                    if (!codigoFichaInput.parentNode.querySelector('.error-msg')) {
+                        codigoFichaInput.parentNode.appendChild(errorMsg);
+                        setTimeout(() => errorMsg.remove(), 3000);
+                    }
+                }
+            }
+
+            // Validar programa de formación
+            if (!hiddenInput.value) {
+                valido = false;
+                programaError.style.display = 'flex';
+                ssTrigger.classList.add('field-error');
+            } else {
+                programaError.style.display = 'none';
+                ssTrigger.classList.remove('field-error');
+            }
+
+            // Validar fecha de inicio
+            if (!fechaInicio || !fechaInicio.value) {
+                valido = false;
+                const fechaInicioError = document.getElementById('fecha-inicio-error');
+                if (fechaInicioError) fechaInicioError.style.display = 'flex';
+                if (fechaInicio) fechaInicio.classList.add('field-error');
+            } else {
+                const fechaInicioError = document.getElementById('fecha-inicio-error');
+                if (fechaInicioError) fechaInicioError.style.display = 'none';
+                if (fechaInicio) fechaInicio.classList.remove('field-error');
+            }
+
+            if (!valido) {
+                e.preventDefault();
+                const primerError = form.querySelector('.field-error, .error-msg[style*="flex"]');
+                if (primerError) primerError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    }
+
+    if (fechaInicio) {
+        fechaInicio.addEventListener('change', function () {
+            this.classList.remove('field-error');
+            const err = document.getElementById('fecha-inicio-error');
+            if (err) err.style.display = 'none';
+        });
+    }
+
+    // ===========================================
+    // CREAR NUEVO AMBIENTE
+    // ===========================================
+    const btnCrearAmbiente = document.getElementById('btn-crear-ambiente');
+    const confirmarBtn = document.getElementById('confirmar-crear-ambiente');
+    const nuevoAmbienteInput = document.getElementById('nuevo-ambiente-nombre');
+    const ambienteErrorDiv = document.getElementById('ambiente-error');
+    const modalEl = document.getElementById('modalCrearAmbiente');
+    const modalCrearAmbiente = new bootstrap.Modal(modalEl);
+
+    if (btnCrearAmbiente) {
+        btnCrearAmbiente.addEventListener('click', function () {
+            nuevoAmbienteInput.value = '';
+            ambienteErrorDiv.style.display = 'none';
+            modalCrearAmbiente.show();
+        });
+    }
+
+    if (confirmarBtn) {
+        confirmarBtn.addEventListener('click', function () {
+            const nombre = nuevoAmbienteInput.value.trim();
+            if (!nombre) {
+                ambienteErrorDiv.textContent = 'Por favor ingrese un nombre para el ambiente.';
+                ambienteErrorDiv.style.display = 'block';
+                nuevoAmbienteInput.focus();
+                return;
+            }
+            confirmarBtn.disabled = true;
+            confirmarBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Creando...';
+            fetch('/api/crear-ambiente/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+                },
+                body: JSON.stringify({ nombre_ambiente: nombre })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const parentDiv = document.querySelector('#ss-ambiente').closest('.mb-3');
+                    const toast = document.createElement('div');
+                    toast.className = 'alert alert-success mt-2';
+                    toast.style.cssText = 'font-size:0.85rem;padding:8px 12px;';
+                    toast.innerHTML = `<i class="fas fa-check-circle me-1"></i>${data.message || 'Ambiente creado correctamente'}`;
+                    parentDiv.appendChild(toast);
+                    setTimeout(() => toast.remove(), 3000);
+
+                    modalCrearAmbiente.hide();
+                    cargarAmbientes();
+                } else {
+                    ambienteErrorDiv.textContent = data.error || 'No se pudo crear el ambiente.';
+                    ambienteErrorDiv.style.display = 'block';
+                }
+            })
+            .catch(() => {
+                ambienteErrorDiv.textContent = 'Error de conexión. Intente nuevamente.';
+                ambienteErrorDiv.style.display = 'block';
+            })
+            .finally(() => {
+                confirmarBtn.disabled = false;
+                confirmarBtn.innerHTML = '<i class="fas fa-save me-1"></i>Crear Ambiente';
+            });
+        });
+    }
+
+    // Limitar solo números en teléfono
+    const telVocero = document.querySelector('input[name="telefono_vocero"]');
+    if (telVocero) {
+        telVocero.addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9+]/g, '');
+        });
+    }
+});
+</script>
+
+{% endblock %}

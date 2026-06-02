@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Crear Actividad Adicional{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-actividad {
+        background: white;
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borde);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--verde-oscuro);
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid var(--borde);
+        padding: 10px 15px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--verde-medio);
+        box-shadow: 0 0 0 0.2rem rgba(46, 139, 87, 0.25);
+    }
+    
+    .btn-guardar {
+        background: var(--verde-medio);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s;
+    }
+    
+    .btn-guardar:hover {
+        background: var(--verde-oscuro);
+        transform: translateY(-2px);
+    }
+    
+    .btn-cancelar {
+        background: #f8f9fa;
+        color: #6c757d;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: 1px solid var(--borde);
+        transition: all 0.3s;
+    }
+    
+    .btn-cancelar:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+    
+    .info-card {
+        background: var(--verde-suave);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 5px solid var(--verde-medio);
+    }
+    
+    .seccion-titulo {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--verde-oscuro);
+        margin: 20px 0 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--verde-medio);
+    }
+    
+    .dias-checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .dia-checkbox {
+        background: #f8f9fa;
+        padding: 8px 16px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 1px solid var(--borde);
+    }
+    
+    .dia-checkbox input {
+        margin-right: 8px;
+    }
+    
+    .dia-checkbox.selected {
+        background: var(--verde-medio);
+        color: white;
+        border-color: var(--verde-oscuro);
+    }
+    
+    .horas-total {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+    }
+    
+    .horas-total .numero {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    .alerta-conflicto {
+        background: #fee2e2;
+        border-left: 4px solid #dc2626;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 0.85rem;
+    }
+    
+    .alerta-conflicto i {
+        color: #dc2626;
+        margin-right: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="info-card">
+    <i class="fas fa-info-circle"></i>
+    <strong>Creación de Actividad Adicional</strong>
+    <br>
+    <small class="text-muted">Completa la información de la actividad adicional. Una vez enviada, quedará pendiente de aprobación por tu dinamizador o coordinador.</small>
+</div>
+
+<div class="form-actividad">
+    <h4 class="mb-4"><i class="fas fa-file-alt me-2"></i>Nueva Actividad Adicional</h4>
+    
+    <form method="post" id="form-actividad">
+        {% csrf_token %}
+        
+        <!-- Datos de la actividad -->
+        <div class="seccion-titulo">Datos de la Actividad</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Nombre de la Actividad</label>
+                <input type="text" name="nombre_radicado" class="form-control" required placeholder="Ej: Seguimiento Etapa Práctica">
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha Inicio</label>
+                <input type="date" name="fecha_inicio" id="fecha-inicio" class="form-control" required>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha Fin</label>
+                <input type="date" name="fecha_fin" id="fecha-fin" class="form-control" required>
+            </div>
+            
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Empresa / Organización</label>
+                <input type="text" name="empresa" class="form-control" placeholder="Ej: SENA Centro Agropecuario">
+            </div>
+            
+            <!-- NUEVOS CAMPOS: Contacto empresa -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Representante de la Empresa</label>
+                <input type="text" name="representante_empresa" class="form-control" placeholder="Nombre del representante">
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Teléfono de la Empresa</label>
+                <input type="tel" name="telefono_empresa" class="form-control" placeholder="Ej: 3123456789">
+            </div>
+        </div>
+        
+        <!-- Tema y ubicación -->
+        <div class="seccion-titulo">Tema y Ubicación</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Tema de Asesoría / Asistencia Técnica</label>
+                <textarea name="tema_asesoria" class="form-control" rows="2" placeholder="Describa el tema..."></textarea>
+            </div>
+            
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Lugar</label>
+                <input type="text" name="lugar" class="form-control" placeholder="Ej: Auditorio - Granja">
+            </div>
+        </div>
+        
+        <!-- Horario y días -->
+        <div class="seccion-titulo">Horario y Días</div>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Hora Desde</label>
+                <select name="horario_desde" id="hora-desde" class="form-select" required>
+                    <option value="">Seleccionar</option>
+                    <option value="07:00">07:00 AM</option>
+                    <option value="08:00">08:00 AM</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="13:00">01:00 PM</option>
+                    <option value="14:00">02:00 PM</option>
+                    <option value="15:00">03:00 PM</option>
+                    <option value="16:00">04:00 PM</option>
+                    <option value="17:00">05:00 PM</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Hora Hasta</label>
+                <select name="horario_hasta" id="hora-hasta" class="form-select" required>
+                    <option value="">Seleccionar</option>
+                    <option value="08:00">08:00 AM</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="13:00">01:00 PM</option>
+                    <option value="14:00">02:00 PM</option>
+                    <option value="15:00">03:00 PM</option>
+                    <option value="16:00">04:00 PM</option>
+                    <option value="17:00">05:00 PM</option>
+                    <option value="18:00">06:00 PM</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Horas por Día</label>
+                <input type="number" name="horas_por_dia" id="horas-por-dia" class="form-control" min="1" max="12" required>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Total Días</label>
+                <input type="number" name="total_dias" id="total-dias" class="form-control" min="1" required>
+            </div>
+        </div>
+        
+        <!-- Días seleccionados -->
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Días de la actividad</label>
+                <div class="dias-checkbox-group" id="dias-semana">
+                    <label class="dia-checkbox">
+                        <input type="checkbox" value="LUN"> Lunes
+                    </label>
+                    <label class="dia-checkbox">
+                        <input type="checkbox" value="MAR"> Martes
+                    </label>
+                    <label class="dia-checkbox">
+                        <input type="checkbox" value="MIE"> Miércoles
+                    </label>
+                    <label class="dia-checkbox">
+                        <input type="checkbox" value="JUE"> Jueves
+                    </label>
+                    <label class="dia-checkbox">
+                        <input type="checkbox" value="VIE"> Viernes
+                    </label>
+                    <label class="dia-checkbox">
+                        <input type="checkbox" value="SAB"> Sábado
+                    </label>
+                </div>
+                <input type="hidden" name="dias_seleccionados" id="dias-hidden">
+                <div id="alerta-conflicto" class="alerta-conflicto" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="mensaje-conflicto"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total horas -->
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <div class="horas-total">
+                    <small>TOTAL DE HORAS</small>
+                    <div class="numero" id="total-horas">0</div>
+                    <input type="hidden" name="total_horas" id="total-horas-hidden">
+                </div>
+            </div>
+        </div>
+        
+       
+        
+        <div class="d-flex gap-3 mt-3">
+            <button type="submit" class="btn-guardar">
+                <i class="fas fa-paper-plane me-2"></i>Enviar Actividad
+            </button>
+            <a href="{% url 'listar_radicados' %}" class="btn-cancelar">
+                <i class="fas fa-times me-2"></i>Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elementos
+    const horasPorDia = document.getElementById('horas-por-dia');
+    const totalDias = document.getElementById('total-dias'); 
+    const totalHorasSpan = document.getElementById('total-horas');
+    const totalHorasHidden = document.getElementById('total-horas-hidden');
+    const diasCheckboxes = document.querySelectorAll('#dias-semana input[type="checkbox"]');
+    const diasHidden = document.getElementById('dias-hidden');
+    
+    // Función para calcular total de horas
+    function calcularTotalHoras() {
+        const horas = parseFloat(horasPorDia.value) || 0;
+        const dias = parseInt(totalDias.value) || 0;
+        const total = horas * dias;
+        totalHorasSpan.textContent = total;
+        totalHorasHidden.value = total;
+        
+        // Actualizar días seleccionados
+        const seleccionados = [];
+        diasCheckboxes.forEach(cb => {
+            if (cb.checked) seleccionados.push(cb.value);
+        });
+        diasHidden.value = seleccionados.join(',');
+        
+        // Marcar visualmente los días seleccionados
+        diasCheckboxes.forEach(cb => {
+            const label = cb.closest('.dia-checkbox');
+            if (cb.checked) {
+                label.classList.add('selected');
+            } else {
+                label.classList.remove('selected');
+            }
+        });
+    }
+    
+    // Eventos
+    horasPorDia.addEventListener('input', calcularTotalHoras);
+    totalDias.addEventListener('input', calcularTotalHoras);
+    diasCheckboxes.forEach(cb => {
+        cb.addEventListener('change', calcularTotalHoras);
+    });
+    
+    calcularTotalHoras();
+});
+</script>
+
+{% endblock %}

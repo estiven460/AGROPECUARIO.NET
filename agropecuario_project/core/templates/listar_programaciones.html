@@ -3,6 +3,135 @@
 
 {% block page_title %}Programaciones{% endblock %}
 
+{% block extra_css %}
+<style>
+    .horas-restantes {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 5px 10px;
+        margin-top: 8px;
+        font-size: 0.85rem;
+    }
+    
+    .horas-restantes .completado {
+        color: #28a745;
+    } 
+    
+    .horas-restantes .pendiente {
+        color: #dc3545;
+    }
+    
+    .progress {
+        height: 6px;
+        margin-top: 5px;
+        border-radius: 3px;
+    }
+    
+    .progress-bar {
+        border-radius: 3px;
+    }
+    
+    .badge-horas {
+        background: var(--verde-suave);
+        color: var(--verde-oscuro);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .badge-transversal {
+        background: #9b59b6;
+        color: white;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        margin-left: 5px;
+    }
+    
+    .badge-transversal-creador {
+        background: #9b59b6;
+        color: white;
+        font-size: 0.65rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        margin-left: 5px;
+    }
+    
+    .creador-info {
+        font-size: 0.7rem;
+        margin-top: 5px;
+        color: #6c757d;
+    }
+    
+    .badge-tu {
+        background: #27ae60;
+        color: white;
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        border-radius: 10px;
+        margin-left: 5px;
+    }
+    
+    .fechas-programadas {
+        font-size: 0.8rem;
+        margin-top: 8px;
+        padding: 6px 10px;
+        background: #e8f5e9;
+        border-radius: 6px;
+    }
+    
+    .fechas-programadas i {
+        color: #2e7d32;
+        margin-right: 5px;
+    }
+    
+    .fecha-item {
+        display: inline-block;
+        background: white;
+        padding: 2px 8px;
+        border-radius: 15px;
+        margin: 2px 4px;
+        font-size: 0.7rem;
+        border: 1px solid #c8e6c9;
+    }
+
+    /* Estilos para el buscador */
+    .buscador-card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 1px solid var(--borde);
+        margin-bottom: 20px;
+    }
+    
+    .input-group .form-control:focus {
+        border-color: var(--verde-medio);
+        box-shadow: none;
+    }
+    
+    .input-group .btn-success {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+    
+    .filtros-rapidos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .resultado-badge {
+        background: #e8f5e9;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #2e7d32;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4><i class="fas fa-calendar-alt me-2"></i>Programaciones Semanales</h4>
@@ -11,76 +140,295 @@
     </a>
 </div>
 
-<!-- Info banner -->
+<!-- =========================================== -->
+<!-- BUSCADOR POR NÚMERO DE FICHA               -->
+<!-- =========================================== -->
+<div class="buscador-card">
+    <div class="card-body py-3">
+        <form method="get" action="{% url 'listar_programaciones' %}" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label mb-1">
+                    <i class="fas fa-search me-1"></i>Buscar por número de ficha
+                </label>
+                <div class="input-group">
+                    <input type="text" name="buscar_ficha" class="form-control" 
+                           placeholder="Ej: 3071104 o nombre del programa..."
+                           value="{{ buscar_ficha }}">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-search me-1"></i>Buscar
+                    </button>
+                    {% if buscar_ficha %}
+                        <a href="{% url 'listar_programaciones' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Limpiar
+                        </a>
+                    {% endif %}
+                </div>
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Busca por número de ficha o por nombre del programa de formación
+                </small>
+            </div>
+            <div class="col-md-4">
+                <div class="alert alert-info py-2 mb-0">
+                    <i class="fas fa-chart-line me-1"></i>
+                    Total: <strong>{{ programaciones.count }}</strong> programación(es)
+                    {% if buscar_ficha %}
+                        <br><small>Filtrado por: <strong>{{ buscar_ficha }}</strong></small>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+        
+        <!-- Filtros rápidos -->
+        {% if fichas_recientes %}
+        <div class="filtros-rapidos">
+            <span class="text-muted small me-2">Filtros rápidos:</span>
+            <a href="{% url 'listar_programaciones' %}" class="btn btn-sm btn-outline-success {% if not buscar_ficha %}active{% endif %}">
+                Todas
+            </a>
+            {% for ficha in fichas_recientes %}
+                <a href="?buscar_ficha={{ ficha.id_ficha }}" class="btn btn-sm btn-outline-success">
+                    Ficha {{ ficha.id_ficha }}
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Resumen de resultados -->
 <div class="alert alert-info mb-4">
     <i class="fas fa-info-circle me-2"></i>
-    Estás viendo las programaciones como <strong>Dinamizador</strong> ({{ user_como_dinamizador.nombre }})
+    <strong>Control de horas:</strong> Cada programación descuenta horas del total disponible del resultado de aprendizaje.
 </div>
 
 <!-- Listado de programaciones -->
 {% if programaciones %}
     {% for prog in programaciones %}
     <div class="card mb-3">
-        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-            <span>
-                <i class="fas fa-calendar-week me-2"></i>
-                Semana del {{ prog.fecha_inicio_semana|date:"d/m/Y" }}
-            </span>
+        <!-- Header con información de fechas y creador -->
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center flex-wrap">
             <div>
-                <a href="{% url 'editar_programacion' prog.id_programacion %}" class="btn btn-sm btn-light me-2">
-                    <i class="fas fa-edit"></i>
-                </a>
-                <form method="post" action="{% url 'eliminar_programacion' prog.id_programacion %}" style="display: inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta programación?')">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </form>
+                <i class="fas fa-calendar-week me-2"></i>
+                <strong>
+                    {% with fechas=prog.get_fechas_programadas %}
+                        {% if fechas %}
+                            {% if fechas|length == 1 %}
+                                {{ fechas.0|date:"d/m/Y" }}
+                            {% else %}
+                                {{ fechas.0|date:"d/m/Y" }} al {{ fechas|last|date:"d/m/Y" }}
+                            {% endif %}
+                        {% else %}
+                            Semana del {{ prog.fecha_inicio_semana|date:"d/m/Y" }}
+                        {% endif %}
+                    {% endwith %}
+                </strong>
+                
+                <!-- Mostrar días seleccionados -->
+                <span class="badge bg-light text-dark ms-2">
+                    {% for dia in prog.get_dias_nombres %}
+                        {{ dia }}{% if not forloop.last %} - {% endif %}
+                    {% endfor %}
+                </span>
+                
+                {% if prog.hora_desde and prog.hora_hasta %}
+                <span class="badge bg-light text-dark ms-2">
+                    {{ prog.hora_desde|time:"H:i" }} - {{ prog.hora_hasta|time:"H:i" }}
+                </span>
+                {% endif %}
+                
+                <!-- Badge de programación creada por transversal -->
+                {% if prog.creado_por_transversal %}
+                <span class="badge-transversal ms-2">
+                    <i class="fas fa-globe me-1"></i>Creada por Transversal
+                </span>
+                {% endif %}
+            </div>
+            <div class="mt-1 mt-sm-0">
+                <div class="creador-info text-end">
+                    <i class="fas fa-user-edit me-1"></i>Creado por: {{ prog.creado_por.nombre }}
+                    {% if prog.creado_por_transversal %}
+                        <span class="badge-transversal-creador">
+                            <i class="fas fa-globe me-1"></i>Transversal
+                        </span>
+                    {% endif %}
+                    {% if prog.es_creador_actual %}
+                        <span class="badge-tu">Tú</span>
+                    {% endif %}
+                </div>
+                <div class="mt-1">
+                    <a href="{% url 'editar_programacion' prog.id_programacion %}" class="btn btn-sm btn-light me-1" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="post" action="{% url 'eliminar_programacion' prog.id_programacion %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger" title="Eliminar" onclick="return confirm('¿Eliminar esta programación?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
+        
         <div class="card-body">
             <div class="row">
+                <!-- Instructor con información de equipo y dinamizador -->
                 <div class="col-md-3">
-                    <strong>Instructor:</strong>
-                    <p>{{ prog.instructor.nombre }}</p>
+                    <strong><i class="fas fa-chalkboard-teacher me-1"></i>Instructor</strong>
+                    <p class="mb-0">{{ prog.instructor.nombre }}</p>
+                    <small class="text-muted">
+                        Equipo: {{ prog.instructor.equipo.nombre_equipo|default:"Sin equipo" }}
+                        {% if prog.instructor.dinamizador %}
+                            <br>Dinamizador: {{ prog.instructor.dinamizador.nombre }}
+                        {% endif %}
+                    </small>
                 </div>
+                
+                <!-- Ficha -->
                 <div class="col-md-3">
-                    <strong>Ficha:</strong>
-                    <p>Ficha {{ prog.ficha.id_ficha }}</p>
+                    <strong><i class="fas fa-folder-open me-1"></i>Ficha</strong>
+                    <p><strong>Ficha {{ prog.ficha.id_ficha }}</strong>
+                        {% if prog.ficha.programa_formacion %}
+                        <br><small>{{ prog.ficha.programa_formacion.nombre_programa|truncatechars:30 }}</small>
+                        {% endif %}
+                        {% if prog.ficha.municipio %}
+                        <br><small><i class="fas fa-map-marker-alt me-1"></i>{{ prog.ficha.municipio.nombre_municipio }}</small>
+                        {% endif %}
+                    </p>
                 </div>
+                
+                <!-- Ambiente -->
                 <div class="col-md-3">
-                    <strong>Ambiente:</strong>
+                    <strong><i class="fas fa-building me-1"></i>Ambiente</strong>
                     <p>{{ prog.ambiente.nombre_ambiente }}</p>
                 </div>
+                
+                <!-- Horas -->
                 <div class="col-md-3">
-                    <strong>Horas:</strong>
-                    <p>{{ prog.horas_programadas }}</p>
+                    <strong><i class="fas fa-clock me-1"></i>Horas</strong>
+                    <p>{{ prog.horas_programadas }} horas</p>
+                    <small>{{ prog.horas_por_dia|default:"-" }} horas/día</small>
                 </div>
             </div>
-            <div class="row">
+            
+            <!-- Resultado de aprendizaje -->
+            <div class="row mt-2">
                 <div class="col-12">
-                    <strong>Resultado:</strong>
-                    <p>{{ prog.resultado.codigo_resultado }} - {{ prog.resultado.nombre_resultado|truncatechars:100 }}</p>
+                    <strong><i class="fas fa-graduation-cap me-1"></i>Resultado:</strong>
+                    <p class="mb-0">{{ prog.resultado.nombre_resultado }}</p>
+                    {% if prog.resultado.competencia_programa %}
+                    <small class="text-muted">
+                        Competencia: {{ prog.resultado.competencia_programa.competencia.codigo_competencia }}
+                        - {{ prog.resultado.competencia_programa.competencia.nombre_competencia|truncatechars:50 }}
+                    </small>
+                    {% endif %}
                 </div>
             </div>
-            {% if prog.observaciones %}
-            <div class="border-top pt-2 mt-2">
-                <small class="text-muted">
-                    <i class="fas fa-comment me-1"></i> {{ prog.observaciones }}
-                </small>
+            
+            <!-- FECHAS PROGRAMADAS - Mostrar fechas individuales -->
+            <div class="fechas-programadas mt-2">
+                <i class="fas fa-calendar-alt"></i>
+                <strong>Fechas programadas:</strong>
+                {% with fechas=prog.get_fechas_programadas %}
+                    {% if fechas %}
+                        {% for fecha in fechas %}
+                            <span class="fecha-item">
+                                {{ fecha|date:"D d/m/Y" }}
+                            </span>
+                        {% endfor %}
+                        <br>
+                        <small class="text-muted mt-1 d-block">
+                            <i class="fas fa-info-circle"></i> 
+                            Rango: {{ fechas.0|date:"d/m/Y" }} al {{ fechas|last|date:"d/m/Y" }}
+                        </small>
+                    {% else %}
+                        <span class="text-muted">No hay fechas específicas</span>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            
+            <!-- Información de horas restantes del resultado -->
+            {% if prog.horas_restantes_info %}
+            <div class="horas-restantes mt-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fas fa-hourglass-half me-1"></i>
+                        <strong>Horas del resultado:</strong>
+                        {% if prog.horas_restantes_info.completado %}
+                            <span class="completado">✅ COMPLETADO</span>
+                        {% else %}
+                            <span class="pendiente">
+                                Faltan {{ prog.horas_restantes_info.restantes|floatformat:1 }} 
+                                de {{ prog.horas_restantes_info.totales }} horas
+                            </span>
+                        {% endif %}
+                    </div>
+                    <span class="badge-horas">
+                        {{ prog.horas_restantes_info.programadas|floatformat:1 }}/{{ prog.horas_restantes_info.totales }}h 
+                        ({{ prog.horas_restantes_info.porcentaje }}%)
+                    </span>
+                </div>
+                
+                <!-- Barra de progreso -->
+                <div class="progress mt-2" style="height: 8px;">
+                    <div class="progress-bar {% if prog.horas_restantes_info.completado %}bg-success{% else %}bg-warning{% endif %}" 
+                        style="width: {{ prog.horas_restantes_info.porcentaje }}%"></div>
+                </div>
+                
+                <div class="small text-muted mt-1">
+                    {% if prog.horas_restantes_info.completado %}
+                        ✅ RESULTADO COMPLETADO
+                    {% else %}
+                        ⏳ Faltan <strong>{{ prog.horas_restantes_info.restantes|floatformat:1 }}</strong> horas 
+                        para completar (Total: {{ prog.horas_restantes_info.totales }}h)
+                    {% endif %}
+                </div>
+                
+                <!-- Mostrar desglose de esta programación -->
+                <div class="alert alert-info mt-2 py-1 px-2 small">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Esta programación: 
+                    {% if prog.hora_desde and prog.hora_hasta %}
+                        {{ prog.hora_desde|time:"H:i" }} - {{ prog.hora_hasta|time:"H:i" }} · 
+                    {% endif %}
+                    {% with fechas=prog.get_fechas_programadas %}
+                        {% if fechas %}
+                            {{ fechas|length }} día(s) programado(s)
+                        {% endif %}
+                    {% endwith %}
+                    = <strong>{{ prog.horas_programadas }} horas</strong>
+                </div>
             </div>
             {% endif %}
+            
+            <!-- Fecha de creación -->
+            <div class="text-muted small mt-2">
+                <i class="fas fa-calendar me-1"></i> Programación creada el {{ prog.created_at|date:"d/m/Y H:i" }}
+            </div>
         </div>
     </div>
     {% endfor %}
 {% else %}
 <div class="text-center py-5">
     <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
-    <h5 class="text-muted">No hay programaciones registradas</h5>
-    <p>Comienza creando una nueva programación para tus instructores</p>
-    <a href="{% url 'crear_programacion' %}" class="btn btn-success mt-2">
-        <i class="fas fa-plus-circle me-2"></i>Crear Programación
-    </a>
+    <h5 class="text-muted">
+        {% if buscar_ficha %}
+            No se encontraron programaciones para la ficha "{{ buscar_ficha }}"
+        {% else %}
+            No hay programaciones registradas
+        {% endif %}
+    </h5>
+    {% if buscar_ficha %}
+        <p>Prueba con otro número de ficha o limpia el filtro</p>
+        <a href="{% url 'listar_programaciones' %}" class="btn btn-outline-success mt-2">
+            <i class="fas fa-times me-2"></i>Limpiar filtro
+        </a>
+    {% else %}
+        <p>Comienza creando una nueva programación para tus instructores</p>
+        <a href="{% url 'crear_programacion' %}" class="btn btn-success mt-2">
+            <i class="fas fa-plus-circle me-2"></i>Crear Programación
+        </a>
+    {% endif %}
 </div>
 {% endif %}
 {% endblock %}

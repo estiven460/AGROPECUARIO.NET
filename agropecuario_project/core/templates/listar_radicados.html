@@ -1,0 +1,578 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}
+    {% if request.GET.vista == 'instructor' %}Mis Actividades Adicionales
+    {% elif request.GET.vista == 'dinamizador' %}Actividades Pendientes (Instructores)
+    {% elif request.GET.vista == 'coordinador' %}Actividades Pendientes (Equipo)
+    {% elif user.rol.nombre_rol == 'instructor' %}Mis Actividades Adicionales
+    {% elif user.rol.nombre_rol == 'dinamizador' %}Actividades Pendientes (Instructores)
+    {% elif user.rol.nombre_rol == 'coordinador' %}Actividades Pendientes (Equipo)
+    {% else %}Actividades Adicionales{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .actividad-card {
+        background: white;
+        border: 1px solid var(--borde);
+        border-radius: 16px;
+        margin-bottom: 24px;
+        overflow: hidden;
+        box-shadow: var(--sombra);
+        transition: all 0.3s ease;
+    }
+    
+    .actividad-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    
+    .actividad-header {
+        padding: 18px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .actividad-header.pendiente {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        color: white;
+        
+    }
+    
+    .actividad-header.aprobado_dinamizador {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+    }
+    
+    .actividad-header.aprobado_coordinador {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+    }
+    
+    .actividad-header.rechazado {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: white;
+    }
+    
+    .actividad-header strong {
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+    
+    .actividad-header .badge-estado {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(4px);
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .actividad-body {
+        padding: 24px;
+    }
+    
+    .info-instructor {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        border-left: 4px solid #27ae60;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .info-instructor-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .info-instructor-item i {
+        font-size: 1.2rem;
+        color: #27ae60;
+        width: 28px;
+        text-align: center;
+    }
+    
+    .info-instructor-item strong {
+        color: #2c3e50;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: block;
+        margin-bottom: 2px;
+    }
+    
+    .info-instructor-item span {
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    
+    .info-item {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 14px 16px;
+        border-left: 4px solid var(--verde-medio);
+        transition: all 0.2s;
+    }
+    
+    .info-item:hover {
+        background: #f1f3f5;
+        transform: translateX(3px);
+    }
+    
+    .info-item strong {
+        display: block;
+        color: var(--verde-oscuro);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+    
+    .info-item p {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .info-item small {
+        font-size: 0.75rem;
+        color: #6c757d;
+        font-weight: normal;
+    }
+    
+    .tema-lugar {
+        background: #fff8e7;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        border-left: 4px solid #f39c12;
+    }
+    
+    .tema-lugar div {
+        flex: 1;
+    }
+    
+    .tema-lugar strong {
+        display: block;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #e67e22;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+    }
+    
+    .tema-lugar span {
+        font-size: 0.95rem;
+        color: #2c3e50;
+        font-weight: 500;
+    }
+    
+    .fecha-info {
+        font-size: 0.75rem;
+        color: #7f8c8d;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .acciones-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .btn-accion {
+        padding: 10px 24px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-aprobar {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+    }
+    
+    .btn-aprobar:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(46, 204, 113, 0.4);
+    }
+    
+    .btn-archivo {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+    }
+    
+    .btn-archivo:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+    
+    .btn-ver {
+        background: #95a5a6;
+        color: white;
+    }
+    
+    .btn-ver:hover {
+        background: #7f8c8d;
+        transform: translateY(-2px);
+    }
+    
+    .btn-accion.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .selector-vista {
+        background: #f8f9fa;
+        border-radius: 60px;
+        padding: 8px 16px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        border: 1px solid #e9ecef;
+    }
+    
+    .btn-vista {
+        padding: 8px 24px;
+        border-radius: 40px;
+        text-decoration: none;
+        transition: all 0.3s;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .btn-vista.activa {
+        background: var(--verde-medio);
+        color: white;
+        box-shadow: 0 2px 6px rgba(46, 139, 87, 0.2);
+    }
+    
+    .btn-vista.inactiva {
+        background: white;
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+    }
+    
+    .btn-vista.inactiva:hover {
+        background: var(--verde-suave);
+        color: var(--verde-oscuro);
+        border-color: var(--verde-medio);
+    }
+    
+    .alert-info-custom {
+        background: #e8f4fd;
+        border-left: 4px solid #3498db;
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+    
+    .alert-secondary {
+        background: #f8f9fa;
+        border-left: 4px solid #6c757d;
+        border-radius: 12px;
+        padding: 12px 20px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-file-alt me-2" style="color: var(--verde-medio);"></i>
+        {% if request.GET.vista == 'instructor' %}Mis Actividades Adicionales
+        {% elif request.GET.vista == 'dinamizador' %}Actividades Pendientes (Instructores)
+        {% elif request.GET.vista == 'coordinador' %}Actividades Pendientes (Equipo)
+        {% elif user.rol.nombre_rol == 'instructor' %}Mis Actividades Adicionales
+        {% elif user.rol.nombre_rol == 'dinamizador' %}Actividades Pendientes (Instructores)
+        {% elif user.rol.nombre_rol == 'coordinador' %}Actividades Pendientes (Equipo)
+        {% else %}Actividades Adicionales{% endif %}
+    </h2>
+    
+    {% if request.GET.vista == 'instructor' or user.rol.nombre_rol == 'instructor' and not request.GET.vista %}
+    <a href="{% url 'crear_radicado' %}" class="btn btn-success">
+        <i class="fas fa-plus-circle me-2"></i>Nueva Actividad
+    </a>
+    {% endif %}
+</div>
+
+<!-- Mostrar qué vista está activa -->
+<div class="alert alert-secondary">
+    <i class="fas fa-eye me-2"></i>
+    <strong>Vista actual:</strong>
+    {% if request.GET.vista == 'instructor' %}
+        👨‍🏫 Instructor - Tus actividades
+    {% elif request.GET.vista == 'dinamizador' %}
+        📋 Dinamizador - Actividades pendientes de tus instructores
+    {% elif request.GET.vista == 'coordinador' %}
+        👔 Coordinador - Actividades pendientes del equipo
+    {% else %}
+        👤 {{ user.rol.nombre_rol|title }}
+    {% endif %}
+</div>
+
+<!-- Si el usuario tiene múltiples roles, mostrar selector de vista -->
+{% if 'instructor' in roles_flat and 'dinamizador' in roles_flat or 'instructor' in roles_flat and 'coordinador' in roles_flat %}
+<div class="selector-vista">
+    <span class="fw-bold me-2"><i class="fas fa-users-cog me-1"></i>Ver como:</span>
+    
+    {% if 'instructor' in roles_flat %}
+        <a href="?vista=instructor" class="btn-vista {% if request.GET.vista == 'instructor' %}activa{% else %}inactiva{% endif %}">
+            👨‍🏫 Instructor
+        </a>
+    {% endif %}
+    
+    {% if 'dinamizador' in roles_flat %}
+        <a href="?vista=dinamizador" class="btn-vista {% if request.GET.vista == 'dinamizador' %}activa{% else %}inactiva{% endif %}">
+            📋 Dinamizador
+        </a>
+    {% endif %}
+    
+    {% if 'coordinador' in roles_flat %}
+        <a href="?vista=coordinador" class="btn-vista {% if request.GET.vista == 'coordinador' %}activa{% else %}inactiva{% endif %}">
+            👔 Coordinador
+        </a>
+    {% endif %}
+    
+    <span class="ms-auto text-muted small">
+        <i class="fas fa-info-circle"></i> Cambia entre tus roles
+    </span>
+</div>
+{% endif %}
+
+<!-- Mensaje informativo para dinamizadores/coordinadores -->
+{% if request.GET.vista == 'dinamizador' or request.GET.vista == 'coordinador' %}
+<div class="alert-info-custom">
+    <i class="fas fa-info-circle me-2"></i>
+    <strong>Actividades pendientes de aprobación</strong>
+    <br>
+    <small>Aprobando una actividad adicional, el otro rol ya no podrá aprobarlo. El instructor podrá cargar el archivo soporte.</small>
+</div>
+{% endif %}
+
+<!-- Listado de Actividades Adicionales -->
+{% if radicados %}
+    {% for act in radicados %}
+    <div class="actividad-card">
+        <div class="actividad-header {{ act.estado }}">
+            <div>
+                <strong><i class="fas fa-file-alt me-2"></i>{{ act.numero_radicado }}</strong>
+                <span class="ms-3">{{ act.nombre_radicado }}</span>
+            </div>
+            <span class="badge-estado">
+                {% if act.estado == 'pendiente' %}⏳ Pendiente
+                {% elif act.estado == 'aprobado_dinamizador' %}✓ Aprobado por Dinamizador
+                {% elif act.estado == 'aprobado_coordinador' %}✓ Aprobado por Coordinador
+                {% else %}✗ Rechazado{% endif %}
+            </span>
+        </div>
+        
+        <div class="actividad-body">
+            <!-- Información del instructor (para dinamizadores y coordinadores) -->
+            {% if request.GET.vista == 'dinamizador' or request.GET.vista == 'coordinador' %}
+            <div class="info-instructor">
+                <div class="info-instructor-item">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <strong>Instructor</strong>
+                        <span>{{ act.instructor.nombre }}</span>
+                    </div>
+                </div>
+                <div class="info-instructor-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <strong>Email</strong>
+                        <span>{{ act.instructor.email }}</span>
+                    </div>
+                </div>
+                {% if act.instructor.dinamizador %}
+                <div class="info-instructor-item">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <div>
+                        <strong>Dinamizador</strong>
+                        <span>{{ act.instructor.dinamizador.nombre }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% if act.instructor.dinamizador.coordinador %}
+                <div class="info-instructor-item">
+                    <i class="fas fa-user-tie"></i>
+                    <div>
+                        <strong>Coordinador</strong>
+                        <span>{{ act.instructor.dinamizador.coordinador.nombre }}</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong><i class="fas fa-calendar-alt me-1"></i>Fechas</strong>
+                    <p>{{ act.fecha_inicio|date:"d/m/Y" }} - {{ act.fecha_fin|date:"d/m/Y" }}</p>
+                </div>
+                <div class="info-item">
+                    <strong><i class="fas fa-building me-1"></i>Empresa</strong>
+                    <p>{{ act.empresa|default:"No especificada" }}</p>
+                </div>
+                <div class="info-item">
+                    <strong><i class="fas fa-clock me-1"></i>Horario</strong>
+                    <p>{{ act.horario_desde|time:"H:i" }} - {{ act.horario_hasta|time:"H:i" }}</p>
+                    <small>{{ act.horas_por_dia }} horas/día</small>
+                </div>
+                <div class="info-item">
+                    <strong><i class="fas fa-hourglass-half me-1"></i>Total Horas</strong>
+                    <p>{{ act.total_horas }} horas</p>
+                    <small>{{ act.total_dias }} días programados</small>
+                </div>
+            </div>
+            
+            <!-- Tema y lugar -->
+            <div class="tema-lugar">
+                <div>
+                    <strong><i class="fas fa-comment me-1"></i>Tema</strong>
+                    <span>{{ act.tema_asesoria|default:"No especificado" }}</span>
+                </div>
+                <div>
+                    <strong><i class="fas fa-map-marker-alt me-1"></i>Lugar</strong>
+                    <span>{{ act.lugar|default:"No especificado" }}</span>
+                </div>
+            </div>
+            
+            <div class="fecha-info">
+                <span><i class="fas fa-calendar me-1"></i>Creado: {{ act.created_at|date:"d/m/Y H:i" }}</span>
+                {% if act.fecha_aprobacion %}
+                <span><i class="fas fa-check-circle me-1"></i>Aprobado: {{ act.fecha_aprobacion|date:"d/m/Y H:i" }}</span>
+                {% endif %}
+                {% if act.archivo_pdf %}
+                <span><i class="fas fa-file-pdf me-1" style="color: #e74c3c;"></i>PDF cargado</span>
+                {% endif %}
+            </div>
+            
+            <div class="acciones-botones">
+                {% if request.GET.vista == 'instructor' or user.rol.nombre_rol == 'instructor' and not request.GET.vista %}
+                    {% if act.estado == 'pendiente' %}
+                        <span class="btn-accion disabled" style="background:#f39c12; color:white;">
+                            <i class="fas fa-clock"></i> En espera de aprobación
+                        </span>
+                    {% elif act.estado in 'aprobado_dinamizador,aprobado_coordinador' %}
+                        {% if not act.archivo_pdf %}
+                            <a href="{% url 'cargar_archivo_radicado' act.id_radicado %}" class="btn-accion btn-archivo">
+                                <i class="fas fa-upload"></i> Cargar archivo soporte
+                            </a>
+                        {% else %}
+                            <span class="btn-accion disabled" style="background:#27ae60; color:white;">
+                                <i class="fas fa-check-circle"></i> Documento cargado
+                            </span>
+                        {% endif %}
+                    {% endif %}
+                    
+                {% elif request.GET.vista == 'dinamizador' and act.estado == 'pendiente' %}
+                    <form method="post" action="{% url 'aprobar_radicado' act.id_radicado %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-accion btn-aprobar" onclick="return confirm('¿Aprobar esta actividad como Dinamizador?\n\nUna vez aprobado, el Coordinador ya no podrá aprobarlo.')">
+                            <i class="fas fa-check-circle"></i> Aprobar como Dinamizador
+                        </button>
+                    </form>
+                    
+                {% elif request.GET.vista == 'coordinador' and act.estado == 'pendiente' %}
+                    <form method="post" action="{% url 'aprobar_radicado' act.id_radicado %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-accion btn-aprobar" onclick="return confirm('¿Aprobar esta actividad como Coordinador?\n\nUna vez aprobado, el Dinamizador ya no podrá aprobarlo.')">
+                            <i class="fas fa-check-circle"></i> Aprobar como Coordinador
+                        </button>
+                    </form>
+                {% endif %}
+                
+                {% if act.archivo_pdf %}
+                    {% if act.puede_ver_pdf %}
+                        <a href="{{ act.archivo_pdf.url }}" target="_blank" class="btn-accion btn-ver">
+                            <i class="fas fa-file-pdf"></i> Ver PDF
+                        </a>
+                    {% else %}
+                        <span class="btn-accion disabled" style="background:#95a5a6; opacity:0.7;">
+                            <i class="fas fa-lock"></i> PDF restringido
+                        </span>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">
+        {% if request.GET.vista == 'instructor' or user.rol.nombre_rol == 'instructor' %}
+            No has creado actividades adicionales
+        {% elif request.GET.vista == 'dinamizador' %}
+            No hay actividades pendientes de tus instructores
+        {% elif request.GET.vista == 'coordinador' %}
+            No hay actividades pendientes de tu equipo
+        {% else %}
+            No hay actividades
+        {% endif %}
+    </h4>
+    
+    {% if request.GET.vista == 'instructor' or user.rol.nombre_rol == 'instructor' and not request.GET.vista %}
+        <p class="text-muted">Crea tu primera actividad adicional para registrar actividades</p>
+        <a href="{% url 'crear_radicado' %}" class="btn btn-success mt-2">
+            <i class="fas fa-plus-circle me-2"></i>Crear Actividad
+        </a>
+    {% elif request.GET.vista == 'dinamizador' or request.GET.vista == 'coordinador' %}
+        <p class="text-muted">Todas las actividades han sido revisadas</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-success mt-2">
+            <i class="fas fa-home me-2"></i>Volver al Dashboard
+        </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

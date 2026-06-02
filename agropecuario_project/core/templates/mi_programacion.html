@@ -1,0 +1,566 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Mi Programación{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos para las tarjetas de programación */
+    .programacion-detalle-card {
+        background: white;
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: var(--sombra);
+        transition: transform 0.2s;
+    }
+    
+    .programacion-detalle-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .programacion-detalle-header {
+        background: linear-gradient(135deg, var(--verde-medio) 0%, var(--verde-oscuro) 100%);
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .programacion-detalle-body {
+        padding: 20px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .info-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px;
+        border-left: 4px solid var(--verde-medio);
+    }
+    
+    .info-item strong {
+        display: block;
+        color: var(--verde-oscuro);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+    
+    .info-item p {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+    
+    .dias-badge {
+        display: inline-block;
+        background: var(--verde-suave);
+        color: var(--verde-oscuro);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+    
+    .fechas-small {
+        font-size: 0.8rem;
+        color: #666;
+        margin-top: 5px;
+    }
+    
+    .resultado-box {
+        background: #e8f5e9;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+    
+    .badge-horas {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .page-header h2 {
+        color: var(--verde-oscuro);
+        font-weight: 600;
+    }
+    
+    .total-horas {
+        background: var(--verde-suave);
+        color: var(--verde-oscuro);
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-weight: 600;
+    }
+    
+    /* ===== ESTILOS PARA EL CALENDARIO POR AÑO ===== */
+    .calendario-anual {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+        border: 1px solid var(--borde);
+        box-shadow: var(--sombra);
+    }
+    
+    .calendario-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .calendario-titulo {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--verde-oscuro);
+    }
+    
+    .calendario-nav {
+        display: flex;
+        gap: 15px;
+    }
+    
+    .btn-nav-año {
+        background: var(--verde-suave);
+        border: 1px solid var(--verde-medio);
+        color: var(--verde-oscuro);
+        padding: 10px 20px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.3s;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-nav-año:hover {
+        background: var(--verde-medio);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .año-actual {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--verde-medio);
+    }
+    
+    .calendario-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .mes-card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 15px 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        text-decoration: none;
+        color: var(--texto-oscuro);
+        display: block;
+        position: relative;
+    }
+    
+    .mes-card:hover {
+        background: var(--verde-suave);
+        border-color: var(--verde-medio);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(46, 139, 87, 0.2);
+        text-decoration: none;
+    }
+    
+    .mes-card.activo {
+        background: var(--verde-medio);
+        color: white;
+        border-color: var(--verde-oscuro);
+    }
+    
+    .mes-card .nombre-mes {
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+    
+    .mes-card .año-mes {
+        font-size: 0.8rem;
+        opacity: 0.7;
+        margin-bottom: 8px;
+    }
+    
+    .mes-card .horas-mes {
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 4px 8px;
+        background: rgba(255,255,255,0.9);
+        border-radius: 20px;
+        display: inline-block;
+        color: var(--verde-oscuro);
+    }
+    
+    .mes-card.activo .horas-mes {
+        background: rgba(255,255,255,0.25);
+        color: white;
+    }
+    
+    .mes-card.sin-programacion {
+        opacity: 0.6;
+    }
+    
+    .badge-programacion {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--verde-medio);
+    }
+    
+    .calendario-footer {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid var(--borde);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .resumen-mes {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 20px 25px;
+        margin-bottom: 30px;
+        box-shadow: var(--sombra);
+    }
+    
+    .nav-meses {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid var(--borde);
+    }
+    
+    .btn-nav-mes {
+        background: white;
+        border: 1px solid var(--verde-medio);
+        color: var(--verde-oscuro);
+        padding: 8px 20px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+    
+    .btn-nav-mes:hover {
+        background: var(--verde-medio);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .mes-actual-indicador {
+        font-weight: 600;
+        color: var(--verde-oscuro);
+        font-size: 1.1rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .calendario-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .page-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .calendario-header {
+            flex-direction: column;
+            gap: 15px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .calendario-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h2><i class="fas fa-calendar-alt me-2" style="color: var(--verde-medio);"></i>Mi Programación Semanal</h2>
+    <span class="total-horas">
+        <i class="fas fa-clock me-2"></i>{{ horas_mensuales }} / {{ meta_maxima }} horas
+    </span>
+</div>
+
+<!-- ===== CALENDARIO ANUAL ===== -->
+<div class="calendario-anual">
+    <div class="calendario-header">
+        <div class="calendario-titulo">
+            <i class="fas fa-calendar me-2" style="color: var(--verde-medio);"></i>
+            Calendario {{ año_actual }}
+        </div>
+        <div class="calendario-nav">
+            <a href="?año={{ año_anterior }}&mes=1" class="btn-nav-año">
+                <i class="fas fa-chevron-left"></i> {{ año_anterior }}
+            </a>
+            <a href="?año={{ año_siguiente }}&mes=1" class="btn-nav-año">
+                {{ año_siguiente }} <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="calendario-grid">
+        {% for mes in meses_del_año %}
+            <a href="?mes={{ mes.numero }}&año={{ mes.año }}" 
+               class="mes-card {% if mes.activo %}activo{% endif %} {% if not mes.tiene_programacion %}sin-programacion{% endif %}"
+               data-mes="{{ mes.numero }}"
+               data-año="{{ mes.año }}">
+                <div class="nombre-mes">{{ mes.nombre_corto }}</div>
+                <div class="año-mes">{{ mes.año }}</div>
+                {% if mes.horas > 0 %}
+                    <div class="horas-mes">{{ mes.horas }}h</div>
+                {% else %}
+                    <div class="horas-mes" style="opacity: 0.5;">0h</div>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+    
+    <div class="calendario-footer">
+        <span class="badge-mes">
+            <i class="fas fa-calendar-check me-1"></i>
+            {{ mi_programacion|length }} programaciones este mes
+        </span>
+        <span class="badge-mes">
+            <i class="fas fa-clock me-1"></i>
+            {{ horas_mensuales }} / {{ meta_maxima }} horas
+        </span>
+    </div>
+</div>
+
+<!-- RESUMEN DEL MES SELECCIONADO -->
+<div class="resumen-mes">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h4 class="mb-1">{{ mes_actual_nombre }} {{ año_actual }}</h4>
+            <p class="mb-0 opacity-75">
+                <i class="fas fa-calendar-check me-2"></i>{{ mi_programacion|length }} programaciones
+            </p>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <small>Progreso mensual</small>
+                <small>{{ horas_mensuales }} / {{ meta_maxima }} horas</small>
+            </div>
+            <div class="progress" style="height: 10px; background: rgba(255,255,255,0.3);">
+                <div class="progress-bar bg-white" 
+                     style="width: {% widthratio horas_mensuales meta_maxima 100 %}%;
+                            border-radius: 5px;"></div>
+                            
+            </div>
+            
+            {% if estado_progreso == 'debajo_minima' %}
+                <small class="mt-2 d-block">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    Faltan {{ horas_faltantes_minima }} horas para la meta mínima ({{ meta_minima }}h)
+                </small>
+            {% elif estado_progreso == 'minima_cumplida' %}
+                <small class="mt-2 d-block">
+                    <i class="fas fa-check-circle me-1"></i>
+                    Meta mínima cumplida (puedes programar {{ horas_disponibles_maxima }} horas más)
+                </small>
+            {% else %}
+                <small class="mt-2 d-block">
+                    <i class="fas fa-star me-1"></i>
+                    ¡Meta máxima alcanzada!
+                </small>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- LISTADO DE PROGRAMACIONES DEL MES SELECCIONADO -->
+{% if mi_programacion %}
+    <h5 class="mb-3">
+        <i class="fas fa-list me-2" style="color: var(--verde-medio);"></i>
+        Programaciones de {{ mes_actual_nombre }} {{ año_actual }}
+    </h5>
+    
+    {% for prog in mi_programacion %}
+    <div class="programacion-detalle-card">
+        <!-- Header con fechas y horas -->
+        <div class="programacion-detalle-header">
+            <div>
+                <i class="fas fa-calendar-week me-2"></i>
+                <strong>
+                    {% with fechas=prog.get_fechas_programadas %}
+                        {% if fechas %}
+                            {% if fechas|length == 1 %}
+                                {{ fechas.0|date:"l d/m/Y" }}
+                            {% else %}
+                                {{ fechas.0|date:"d/m/Y" }} - {{ fechas|last|date:"d/m/Y" }}
+                            {% endif %}
+                        {% else %}
+                            Semana del {{ prog.fecha_inicio_semana|date:"d/m/Y" }}
+                        {% endif %}
+                    {% endwith %}
+                </strong>
+            </div>
+            <span class="badge-horas">
+                <i class="fas fa-clock me-1"></i>{{ prog.horas_programadas }} horas
+            </span>
+        </div>
+        
+        <!-- Cuerpo con detalles -->
+        <div class="programacion-detalle-body">
+            <div class="info-grid">
+                <!-- Ficha -->
+                <div class="info-item">
+                    <strong><i class="fas fa-folder-open me-1"></i>Ficha</strong>
+                    <p class="mb-0">
+                        <strong>Ficha {{ prog.ficha.id_ficha }}</strong><br>
+                        <small class="text-muted">{{ prog.ficha.programa_formacion.nombre_programa|truncatechars:30 }}</small>
+                        {% if prog.ficha.municipio %}
+                            <br><small class="text-muted">{{ prog.ficha.municipio.nombre_municipio }}</small>
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <!-- Días -->
+                <div class="info-item">
+                    <strong><i class="fas fa-calendar-day me-1"></i>Días</strong>
+                    <div>
+                        {% with dias=prog.get_dias_nombres %}
+                            {% if dias %}
+                                {% for dia in dias %}
+                                    <span class="dias-badge">{{ dia }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="mb-0 text-muted">No especificado</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    {% with fechas=prog.get_fechas_programadas %}
+                        {% if fechas %}
+                            <div class="fechas-small">
+                                {% for fecha in fechas %}
+                                    {{ fecha|date:"d/m" }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                
+                <!-- Horario -->
+                <div class="info-item">
+                    <strong><i class="fas fa-clock me-1"></i>Horario</strong>
+                    {% if prog.hora_desde and prog.hora_hasta %}
+                        <p class="mb-0">
+                            <strong>{{ prog.hora_desde|time:"H:i" }} - {{ prog.hora_hasta|time:"H:i" }}</strong>
+                        </p>
+                        <small class="text-muted">{{ prog.horas_programadas }} horas/día</small>
+                    {% else %}
+                        <p class="mb-0 text-muted">No especificado</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Ambiente -->
+                <div class="info-item">
+                    <strong><i class="fas fa-building me-1"></i>Ambiente</strong>
+                    <p class="mb-0">
+                        <strong>{{ prog.ambiente.nombre_ambiente|default:"No asignado" }}</strong>
+                    </p>
+                    <small class="text-muted">Capacidad: {{ prog.ambiente.capacidad|default:"N/A" }}</small>
+                </div>
+            </div>
+            
+            <!-- Resultado de aprendizaje -->
+            <div class="resultado-box">
+                <strong><i class="fas fa-graduation-cap me-2"></i>Resultado de aprendizaje</strong>
+                <p class="mb-1 mt-2">{{ prog.resultado.nombre_resultado }}</p>
+                {% if prog.resultado.competencia_programa %}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <small class="text-muted">
+                            <strong>Competencia:</strong> 
+                            {{ prog.resultado.competencia_programa.competencia.nombre_competencia|truncatechars:50 }}
+                        </small>
+                        <small class="text-muted">
+                            Código: {{ prog.resultado.competencia_programa.competencia.codigo_competencia }}
+                        </small>
+                    </div>
+                {% endif %}
+            </div>
+            
+            
+    </div>
+    {% endfor %}
+    
+    <!-- Navegación entre meses del mismo año -->
+    <div class="nav-meses">
+        <a href="?mes={{ mes_anterior_numero }}&año={{ año_actual }}" class="btn-nav-mes">
+            <i class="fas fa-chevron-left me-2"></i>{{ mes_anterior_nombre }} {{ año_actual }}
+        </a>
+        
+        <span class="mes-actual-indicador">
+            <i class="fas fa-calendar-alt me-2"></i>{{ mes_actual_nombre }} {{ año_actual }}
+        </span>
+        
+        <a href="?mes={{ mes_siguiente_numero }}&año={{ año_actual }}" class="btn-nav-mes">
+            {{ mes_siguiente_nombre }} {{ año_actual }}<i class="fas fa-chevron-right ms-2"></i>
+        </a>
+    </div>
+    
+{% else %}
+    <!-- Mensaje cuando no hay programaciones en el mes -->
+    <div class="text-center py-5">
+        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No hay programaciones para {{ mes_actual_nombre }} {{ año_actual }}</h4>
+        <p class="text-muted mb-4">Selecciona otro mes en el calendario o espera a que te asignen programaciones</p>
+        
+        <div class="d-flex justify-content-center gap-3">
+            <a href="?mes={{ ahora.month }}&año={{ ahora.year }}" class="btn btn-success">
+                <i class="fas fa-calendar-check me-2"></i>Ver mes actual
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

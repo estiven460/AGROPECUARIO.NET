@@ -40,7 +40,7 @@
             <p class="seccion-titulo">Acceso y rol</p>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label for="password" class="form-label">Contraseña</label>
+                    <label for="password" class="form-label">clave</label>
                     <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
                 </div>
                 <div class="col-md-6">
@@ -54,6 +54,53 @@
                 </div>
             </div>
 
+            <!-- Tipo de Vinculación (solo para instructores) -->
+            <div class="row" id="tipo_vinculacion_field" style="display: none;">
+                <div class="col-md-6">
+                    <label for="tipo_vinculacion" class="form-label">
+                        <i class="fas fa-briefcase me-1"></i>Tipo de Vinculación
+                    </label>
+                    <select name="tipo_vinculacion" id="tipo_vinculacion" class="form-select">
+                        <option value="">-- Seleccione tipo --</option>
+                        <option value="Contrato">Contrato (140-180 horas/mes)</option>
+                        <option value="Planta">Planta (100-120 horas/mes)</option>
+                    </select>
+                    <small class="text-muted">Las metas de horas varían según el tipo de vinculación</small>
+                </div>
+            </div>
+
+            <!-- Campo de Coordinador (para dinamizadores e instructores) -->
+            <div class="row" id="coordinador_field" style="display: none;">
+                <div class="col-md-6">
+                    <label for="coordinador" class="form-label">
+                        <i class="fas fa-user-tie me-1"></i>Coordinador
+                    </label>
+                    <select name="coordinador" id="coordinador" class="form-select">
+                        <option value="">Seleccione un coordinador</option>
+                        {% for coord in coordinadores %}
+                        <option value="{{ coord.id_usuario }}">{{ coord.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Se asignará automáticamente según el equipo</small>
+                </div>
+            </div>
+
+            <!-- Campo de Dinamizador (solo para instructores) -->
+            <div class="row" id="dinamizador_field" style="display: none;">
+                <div class="col-md-6">
+                    <label for="dinamizador" class="form-label">
+                        <i class="fas fa-chalkboard-teacher me-1"></i>Dinamizador
+                    </label>
+                    <select name="dinamizador" id="dinamizador" class="form-select">
+                        <option value="">Seleccione un dinamizador</option>
+                        {% for dina in dinamizadores %}
+                        <option value="{{ dina.id_usuario }}">{{ dina.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Se asignará automáticamente según el equipo</small>
+                </div>
+            </div>
+
             <!-- Equipo (dinámico) -->
             <div id="equipo_field" style="display:none;">
                 <p class="seccion-titulo">Equipo ejecutor</p>
@@ -63,14 +110,14 @@
                         <select class="form-select" id="equipo" name="equipo">
                             <option value="">Seleccione un equipo</option>
                             {% for equipo in equipos %}
-                            <option value="{{ equipo.id }}"
+                            <option value="{{ equipo.id_equipo }}"
                                 data-tiene-coordinador="{{ equipo.tiene_coordinador|yesno:'true,false' }}"
                                 data-tiene-dinamizador="{{ equipo.tiene_dinamizador|yesno:'true,false' }}"
                                 data-disponible-coordinador="{{ equipo.disponible_para_coordinador|yesno:'true,false' }}"
                                 data-disponible-dinamizador="{{ equipo.disponible_para_dinamizador|yesno:'true,false' }}"
                                 data-coordinador-nombre="{{ equipo.coordinador_nombre|default:'' }}"
                                 data-dinamizador-nombre="{{ equipo.dinamizador_nombre|default:'' }}">
-                                {{ equipo.nombre }}
+                                {{ equipo.nombre_equipo }}
                             </option>
                             {% endfor %}
                         </select>
